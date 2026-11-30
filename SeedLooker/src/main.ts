@@ -161,7 +161,7 @@ function analyzeSeed(seedStr: string): SeedAnalysis {
 
 function buildWorld(seedStr: string): void {
   while (terrainGroup.children.length > 0) {
-    const obj = terrainGroup.children as THREE.InstancedMesh;
+    const obj = terrainGroup.children[0] as THREE.InstancedMesh;
     if (obj.geometry) obj.geometry.dispose();
     if (obj.material) (obj.material as THREE.Material).dispose();
     terrainGroup.remove(obj);
