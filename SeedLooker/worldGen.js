@@ -82,63 +82,78 @@ export function getColumnData(wx, wz) {
   const moist = noiseMoisture(wx * 0.004, wz * 0.004);
 
   let biome = 'Plains';
-  let color =;
+  let r = 76;
+  let g = 175;
+  let b = 80;
 
   if (height < SEA_LEVEL) {
     biome = 'Ocean';
     const depth = Math.min(25, SEA_LEVEL - height);
-    color = [30 - depth * 0.4, 110 - depth * 1.6, 225 - depth * 2.2];
+    r = 30 - depth * 0.4;
+    g = 110 - depth * 1.6;
+    b = 225 - depth * 2.2;
   } else if (height <= SEA_LEVEL + 2) {
     biome = 'Beach';
-    color =;
+    r = 232;
+    g = 218;
+    b = 155;
   } else if (height >= 72 || temp < -0.25) {
     biome = 'Snow Peaks';
-    color =;
+    r = 241;
+    g = 245;
+    b = 249;
   } else if (temp > 0.25) {
     if (moist < -0.1) {
       biome = 'Mesa / Badlands';
-      color =;
+      r = 217;
+      g = 119;
+      b = 6;
     } else {
       biome = 'Desert';
-      color =;
+      r = 227;
+      g = 213;
+      b = 152;
     }
   } else if (moist > 0.12) {
     biome = 'Dense Forest';
-    color =;
+    r = 46;
+    g = 125;
+    b = 50;
   }
 
   const shade = height >= SEA_LEVEL ? (height - SEA_LEVEL) * 0.9 : 0;
-  const rgb = [
-    Math.max(0, Math.min(255, Math.floor(color + shade))),
-    Math.max(0, Math.min(255, Math.floor(color + shade))),
-    Math.max(0, Math.min(255, Math.floor(color + shade))),
-  ];
 
-  return { height, biome, rgb };
+  return {
+    height,
+    biome,
+    r: Math.max(0, Math.min(255, Math.floor(r + shade))),
+    g: Math.max(0, Math.min(255, Math.floor(g + shade))),
+    b: Math.max(0, Math.min(255, Math.floor(b + shade))),
+  };
 }
 
 export function getSliceBlock(wx, wy, wz, surfaceHeight) {
   if (wy > surfaceHeight) {
     return wy <= SEA_LEVEL
-      ? { name: 'Water', rgb: }
-      : { name: 'Sky Air', rgb: };
+      ? { name: 'Water', r: 43, g: 127, b: 255 }
+      : { name: 'Sky Air', r: 15, g: 23, b: 42 };
   }
 
   const c1 = Math.abs(noiseCaveA(wx * 0.045 + wy * 0.03, wz * 0.045 - wy * 0.03));
   const c2 = Math.abs(noiseCaveB(wx * 0.045 - wy * 0.02, wz * 0.045 + wy * 0.02));
   if (c1 < 0.055 && c2 < 0.065 && wy < surfaceHeight - 2) {
-    if (wy <= 10) return { name: 'Lava Pool', rgb: };
-    return { name: 'Cave Air', rgb: };
+    if (wy <= 10) return { name: 'Lava Pool', r: 249, g: 115, b: 22 };
+    return { name: 'Cave Air', r: 17, g: 24, b: 39 };
   }
 
   const oreVal = noiseOre(wx * 0.22 + wy * 0.31, wz * 0.22 - wy * 0.19);
-  if (wy <= 16 && oreVal > 0.56) return { name: 'Diamond / Rare Ore', rgb: };
-  if (wy <= 32 && oreVal < -0.55) return { name: 'Gold Ore', rgb: };
-  if (wy <= 54 && oreVal > 0.48) return { name: 'Iron Ore', rgb: };
+  if (wy <= 16 && oreVal > 0.56) return { name: 'Diamond / Rare Ore', r: 34, g: 211, b: 238 };
+  if (wy <= 32 && oreVal < -0.55) return { name: 'Gold Ore', r: 250, g: 204, b: 21 };
+  if (wy <= 54 && oreVal > 0.48) return { name: 'Iron Ore', r: 214, g: 180, b: 156 };
 
-  if (wy === surfaceHeight) return { name: 'Top Soil', rgb: };
-  if (wy >= surfaceHeight - 3) return { name: 'Dirt', rgb: };
-  return { name: 'Stone', rgb: };
+  if (wy === surfaceHeight) return { name: 'Top Soil', r: 76, g: 175, b: 80 };
+  if (wy >= surfaceHeight - 3) return { name: 'Dirt', r: 121, g: 85, b: 72 };
+  return { name: 'Stone', r: 100, g: 116, b: 139 };
 }
 
 export function scanRadius(centerX, centerZ, target, radius = 2500) {
