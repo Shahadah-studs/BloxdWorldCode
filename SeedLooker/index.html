@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seedlooker | BloxdWorldCode</title>
+  <link rel="icon" href="../favicon.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #0d1117; color: #e6edf3; overflow: hidden; display: flex; height: 100vh; }
+
+    #sidebar {
+      width: 350px;
+      background: #161b22;
+      border-right: 1px solid #30363d;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      z-index: 10;
+      box-shadow: 4px 0 15px rgba(0,0,0,0.5);
+      overflow-y: auto;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: #58a6ff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      width: fit-content;
+      transition: 0.2s;
+    }
+    .back-btn:hover { background: #21262d; border-color: #58a6ff; }
+
+    .brand { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #30363d; padding-bottom: 12px; }
+    .brand img { width: 28px; height: 28px; border-radius: 6px; }
+    .brand h1 { font-size: 1.2rem; color: #ffffff; }
+    .badge { background: #238636; color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+
+    .control-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.85rem; color: #8b949e; font-weight: 600; }
+    input, select, button {
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid #30363d;
+      background: #0d1117;
+      color: #fff;
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus { outline: none; border-color: #58a6ff; }
+
+    .btn-row { display: flex; gap: 8px; }
+    button { cursor: pointer; font-weight: 600; transition: 0.2s; flex: 1; }
+    .btn-primary { background: #1f6feb; border-color: #1f6feb; }
+    .btn-primary:hover { background: #388bfd; }
+    .btn-secondary { background: #21262d; }
+    .btn-secondary:hover { background: #30363d; }
+
+    #stats-box {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.85rem;
+      line-height: 1.65;
+    }
+    .highlight { color: #3fb950; font-weight: bold; }
+
+    .footer-note {
+      margin-top: auto;
+      font-size: 0.75rem;
+      color: #8b949e;
+      text-align: center;
+      border-top: 1px solid #30363d;
+      padding-top: 10px;
+    }
+
+    #canvas-container { flex: 1; position: relative; }
+    #overlay-hint {
+      position: absolute; bottom: 16px; right: 16px;
+      background: rgba(22, 27, 34, 0.85); padding: 8px 14px;
+      border-radius: 6px; font-size: 0.8rem; color: #8b949e;
+      border: 1px solid #30363d; pointer-events: none;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com",
+        "three/addons/": "https://unpkg.com"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <aside id="sidebar">
+    <!-- Goes to / on Vercel, and auto-adjusts to /repo-name/ on GitHub Pages -->
+    <a href="/" id="back-link" class="back-btn">← Back to BloxdWorldCode</a>
+
+    <div class="brand">
+      <img src="../favicon.png" alt="BWC Logo" onerror="this.style.display='none'" />
+      <h1>Seedlooker</h1>
+      <span class="badge">3D</span>
+    </div>
+
+    <div class="control-group">
+      <label for="seed-input">World Seed (Text or Number)</label>
+      <input type="text" id="seed-input" value="BloxdElite2026" placeholder="Enter seed..." />
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-generate">Render Seed</button>
+        <button class="btn-secondary" id="btn-random">🎲 Random</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label for="biome-filter">Hunt Spawn Biome:</label>
+      <select id="biome-filter">
+        <option value="ANY">Any Spawn Biome</option>
+        <option value="Plains">Lush Plains</option>
+        <option value="Desert">Sandstone Desert</option>
+        <option value="Snow">Snowy Peaks</option>
+        <option value="Forest">Dense Forest</option>
+      </select>
+      <button class="btn-secondary" id="btn-search">🔍 Find Matching Seed</button>
+    </div>
+
+    <div id="stats-box">
+      <div><strong>Active Seed:</strong> <span id="stat-seed" class="highlight">-</span></div>
+      <div><strong>Spawn Biome:</strong> <span id="stat-biome" class="highlight">-</span></div>
+      <div><strong>Spawn Coords:</strong> <span id="stat-coords">0, 10, 0</span></div>
+      <div><strong>Nearest Landmark:</strong> <span id="stat-struct">-</span></div>
+    </div>
+
+    <button class="btn-primary" id="btn-copy">📋 Copy Bloxd World Code</button>
+
+    <div class="footer-note">
+      BloxdWorldCode • Shahadah Studios Elite
+    </div>
+  </aside>
+
+  <main id="canvas-container">
+    <div id="overlay-hint">Left-Click: Rotate | Right-Click: Pan | Scroll: Zoom</div>
+  </main>
+
+  <script>
+    // Keeps "/" on Vercel, automatically uses "/repo-name/" on GitHub Pages
+    if (window.location.hostname.endsWith('github.io')) {
+      const repoName = window.location.pathname.split('/');
+      if (repoName && repoName.toLowerCase() !== 'seedlooker') {
+        document.getElementById('back-link').setAttribute('href', '/' + repoName + '/');
+      }
+    }
+  </script>
+  <script type="module" src="./dist/main.js"></script>
+</body>
+</html>
