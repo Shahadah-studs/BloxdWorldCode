@@ -80,6 +80,7 @@ function draw() {
     }
   }
 
+  // Spawn (0, 0) Crosshair
   const ox = (0 - camX) * zoom + w / 2;
   const oy = (0 - camZ) * zoom + h / 2;
   ctx.strokeStyle = '#ff3b30';
@@ -91,6 +92,7 @@ function draw() {
   ctx.lineTo(ox, oy + 8);
   ctx.stroke();
 
+  // Locked Pin
   const px = (lockedCoord.x - camX) * zoom + w / 2;
   const py = (lockedCoord.z - camZ) * zoom + h / 2;
   ctx.fillStyle = '#3fb950';
@@ -129,20 +131,54 @@ function loadSeed(seedStr) {
   draw();
 }
 
+// --- SMOOTH POINTER PANNING & ZOOMING ---
+canvas.style.touchAction = 'none';
 let isDragging = false;
 let dragX = 0;
-let dragZ = 0;
+let dragY = 0;
 let dragged = false;
 
-canvas.addEventListener('mousedown', (e) => {
+wrapper.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 && e.pointerType === 'mouse') return;
   isDragging = true;
   dragged = false;
   dragX = e.clientX;
-  dragZ = e.clientY;
+  dragY = e.clientY;
+  wrapper.style.cursor = 'grabbing';
 });
 
-window.addEventListener('mouseup', (e) => {
-  if (isDragging && !dragged && e.target === canvas) {
+window.addEventListener('pointermove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const mz = e.clientY - rect.top;
+
+  if (isDragging) {
+    const dx = e.clientX - dragX;
+    const dy = e.clientY - dragY;
+    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragged = true;
+    camX -= dx / zoom;
+    camZ -= dy / zoom;
+    dragX = e.clientX;
+    dragY = e.clientY;
+    draw();
+  }
+
+  if (mx >= 0 && mz >= 0 && mx <= canvas.width && mz <= canvas.height) {
+    const wx = Math.floor((mx - canvas.width / 2) / zoom + camX);
+    const wz = Math.floor((mz - canvas.height / 2) / zoom + camZ);
+    const col = getColumnData(wx, wz);
+    const mode = document.getElementById('view-mode').value;
+    const sliceY = parseInt(document.getElementById('y-level').value, 10);
+
+    document.getElementById('hud-coords').textContent = `${wx}, ${mode === 'slice' ? sliceY : col.height}, ${wz}`;
+    document.getElementById('hud-chunk').textContent = `${Math.floor(wx / CHUNK_SIZE)}, ${Math.floor(wz / CHUNK_SIZE)}`;
+    document.getElementById('hud-biome').textContent =
+      mode === 'slice' ? `${getSliceBlock(wx, sliceY, wz, col.height).name} (${col.biome})` : col.biome;
+  }
+});
+
+window.addEventListener('pointerup', (e) => {
+  if (isDragging && !dragged && wrapper.contains(e.target)) {
     const rect = canvas.getBoundingClientRect();
     const wx = Math.floor((e.clientX - rect.left - canvas.width / 2) / zoom + camX);
     const wz = Math.floor((e.clientY - rect.top - canvas.height / 2) / zoom + camZ);
@@ -157,42 +193,16 @@ window.addEventListener('mouseup', (e) => {
     draw();
   }
   isDragging = false;
+  wrapper.style.cursor = 'grab';
 });
 
-canvas.addEventListener('mousemove', (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const mz = e.clientY - rect.top;
-
-  if (isDragging) {
-    const dx = e.clientX - dragX;
-    const dz = e.clientY - dragZ;
-    if (Math.abs(dx) > 2 || Math.abs(dz) > 2) dragged = true;
-    camX -= dx / zoom;
-    camZ -= dz / zoom;
-    dragX = e.clientX;
-    dragZ = e.clientY;
-    draw();
-  }
-
-  const wx = Math.floor((mx - canvas.width / 2) / zoom + camX);
-  const wz = Math.floor((mz - canvas.height / 2) / zoom + camZ);
-  const col = getColumnData(wx, wz);
-  const mode = document.getElementById('view-mode').value;
-  const sliceY = parseInt(document.getElementById('y-level').value, 10);
-
-  document.getElementById('hud-coords').textContent = `${wx}, ${mode === 'slice' ? sliceY : col.height}, ${wz}`;
-  document.getElementById('hud-chunk').textContent = `${Math.floor(wx / CHUNK_SIZE)}, ${Math.floor(wz / CHUNK_SIZE)}`;
-  document.getElementById('hud-biome').textContent =
-    mode === 'slice' ? `${getSliceBlock(wx, sliceY, wz, col.height).name} (${col.biome})` : col.biome;
-});
-
-canvas.addEventListener('wheel', (e) => {
+wrapper.addEventListener('wheel', (e) => {
   e.preventDefault();
   zoom = Math.max(0.5, Math.min(24, zoom * (e.deltaY < 0 ? 1.25 : 0.8)));
   draw();
 }, { passive: false });
 
+// --- SIDEBAR CONTROLS ---
 document.getElementById('btn-load').addEventListener('click', () => {
   loadSeed(document.getElementById('seed-input').value.trim() || 'BloxdElite2026');
 });
@@ -272,8 +282,8 @@ document.getElementById('btn-open-3d')?.addEventListener('click', async () => {
   try {
     const mod = await import('./renderer3d.js');
     mod.open3DInspector(lockedCoord.x, lockedCoord.z);
-  } catch {
-    alert('Create renderer3d.js in SeedLooker/ to enable the 3D view!');
+  } catch (err) {
+    alert('3D Inspector error: ' + err.message);
   }
 });
 
