@@ -1,7 +1,6 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SEA_LEVEL, getColumnData } from './worldGen.js';
 
+let THREE, OrbitControls;
 let scene, camera, renderer, controls, terrainGroup;
 let initialized = false;
 
@@ -18,7 +17,11 @@ const BLOCK_COLORS = {
   pin: 0xff3b30,
 };
 
-function initThree() {
+async function initThree() {
+  THREE = await import('https://jsdelivr.net');
+  const controlsMod = await import('https://jsdelivr.net');
+  OrbitControls = controlsMod.OrbitControls;
+
   const container = document.getElementById('three-container');
   scene = new THREE.Scene();
   scene.background = new THREE.Color(0x0d1117);
@@ -67,13 +70,16 @@ function initThree() {
   initialized = true;
 }
 
-export function open3DInspector(centerX, centerZ) {
+export async function open3DInspector(centerX, centerZ) {
   const modal = document.getElementById('modal-3d');
   modal.classList.remove('hidden');
   document.getElementById('modal-3d-title').textContent =
-    `3D Chunk Inspector — Centered at (${centerX}, ${centerZ})`;
+    `3D Chunk Inspector — Loading (${centerX}, ${centerZ})...`;
 
-  if (!initialized) initThree();
+  if (!initialized) await initThree();
+
+  document.getElementById('modal-3d-title').textContent =
+    `3D Chunk Inspector — Centered at (${centerX}, ${centerZ})`;
 
   const container = document.getElementById('three-container');
   camera.aspect = container.clientWidth / container.clientHeight;
@@ -81,7 +87,7 @@ export function open3DInspector(centerX, centerZ) {
   renderer.setSize(container.clientWidth, container.clientHeight);
 
   while (terrainGroup.children.length > 0) {
-    const obj = terrainGroup.children[0];
+    const obj = terrainGroup.children;
     if (obj.geometry) obj.geometry.dispose();
     if (obj.material) obj.material.dispose();
     terrainGroup.remove(obj);
@@ -101,7 +107,6 @@ export function open3DInspector(centerX, centerZ) {
       const wz = centerZ + dz;
       const col = getColumnData(wx, wz);
 
-      // Scale height relative to local sea level for clean 3D framing
       const h = Math.max(2, Math.floor((col.height - SEA_LEVEL) * 0.65 + 14));
       const waterY = 14;
 
