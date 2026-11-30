@@ -9,257 +9,69 @@
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@700;900&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #121814;
+    --bg-gradient-top: #18221b;
+    --surface-card: #1b241e;
+    --surface-elevated: #232f27;
+    --border-soft: #314237;
+    --accent-sage: #5c946e;
+    --accent-sage-light: #9cd1ad;
+    --accent-navy: #2b4466;
+    --text-main: #e6ede6;
+    --text-secondary: #a8b8ab;
+    --text-muted: #7c8f80;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: radial-gradient(circle at top, var(--bg-gradient-top) 0%, var(--bg-base) 75%); color: var(--text-main); font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative; padding: 20px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .grid-bg { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(92, 148, 110, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(92, 148, 110, 0.06) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(circle at center, black 35%, transparent 80%); -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 80%); animation: gridMove 24s linear infinite; z-index: 0; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(110px); z-index: 0; opacity: 0.22; animation: floatOrb 10s ease-in-out infinite alternate; }
+  .orb-1 { width: 340px; height: 340px; background: var(--accent-navy); top: 10%; left: 15%; }
+  .orb-2 { width: 380px; height: 380px; background: var(--accent-sage); bottom: 10%; right: 15%; animation-delay: -5s; }
+  .container { position: relative; z-index: 1; max-width: 680px; width: 100%; background-color: var(--surface-card); border: 1px solid var(--border-soft); border-radius: 22px; padding: 48px 38px; text-align: center; box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45); animation: cardEntrance 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .status-badge { display: inline-flex; align-items: center; gap: 10px; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.8rem; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-sage-light); background-color: #263d2d; border: 1px solid rgba(156, 209, 173, 0.25); padding: 7px 16px; border-radius: 999px; margin-bottom: 24px; }
+  .pulse-dot { width: 8px; height: 8px; background-color: var(--accent-sage-light); border-radius: 50%; animation: pulse 1.8s infinite; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.9rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; margin-bottom: 16px; color: var(--text-main); }
+  .gradient-text { display: block; background: linear-gradient(90deg, #9cd1ad, #e6ede6, #6e9bc2, #9cd1ad); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shimmerText 6s linear infinite; margin-top: 6px; }
+  .subtitle { font-size: 1.02rem; color: var(--text-secondary); max-width: 520px; margin: 0 auto 34px auto; line-height: 1.65; }
+  .highlight { color: var(--text-main); font-weight: 700; }
+  .loader-wrapper { max-width: 450px; margin: 0 auto 36px auto; }
+  .loader-labels { display: flex; justify-content: space-between; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; }
+  .progress-track { width: 100%; height: 8px; background-color: var(--surface-elevated); border: 1px solid var(--border-soft); border-radius: 999px; overflow: hidden; position: relative; }
+  .progress-bar { height: 100%; width: 75%; background: linear-gradient(90deg, var(--accent-navy), var(--accent-sage-light)); border-radius: 999px; position: relative; animation: loadPulse 3.5s ease-in-out infinite; }
+  .quote-box { border-top: 1px solid var(--border-soft); padding-top: 24px; margin-top: 8px; }
+  .quote { font-size: clamp(1rem, 2.4vw, 1.2rem); font-weight: 700; letter-spacing: 0.04em; color: var(--accent-sage-light); }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(48px); }
+  }
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(24px, -24px) scale(1.1); }
+  }
+  @keyframes cardEntrance {
+    0% { opacity: 0; transform: translateY(24px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.45); opacity: 0.45; }
+  }
+  @keyframes shimmerText {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+  @keyframes loadPulse {
+    0% { width: 65%; }
+    50% { width: 88%; }
+    100% { width: 65%; }
+  }
+  @media (max-width: 480px) {
+    .container { padding: 34px 22px; }
+  }
+</style>
 
-  <style>
-    :root {
-      --bg-dark: #060913;
-      --card-bg: rgba(15, 23, 42, 0.65);
-      --accent-cyan: #00f0ff;
-      --accent-purple: #7000ff;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    body {
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      font-family: 'Space Grotesk', sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      overflow: hidden;
-      position: relative;
-      padding: 20px;
-    }
-
-    /* Animated Cyber Grid Background */
-    .grid-bg {
-      position: absolute;
-      inset: 0;
-      background-image: 
-        linear-gradient(to right, rgba(0, 240, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
-      background-size: 50px 50px;
-      mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
-      -webkit-mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
-      animation: gridMove 20s linear infinite;
-      z-index: 0;
-    }
-
-    /* Floating Ambient Glow Orbs */
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      z-index: 0;
-      opacity: 0.45;
-      animation: floatOrb 8s ease-in-out infinite alternate;
-    }
-
-    .orb-1 {
-      width: 350px;
-      height: 350px;
-      background: var(--accent-purple);
-      top: 10%;
-      left: 15%;
-    }
-
-    .orb-2 {
-      width: 400px;
-      height: 400px;
-      background: var(--accent-cyan);
-      bottom: 10%;
-      right: 15%;
-      animation-delay: -4s;
-    }
-
-    /* Main Glassmorphic Container */
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 720px;
-      width: 100%;
-      background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
-      padding: 50px 40px;
-      text-align: center;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7),
-                  0 0 30px rgba(0, 240, 255, 0.1);
-      animation: cardEntrance 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Status Pill */
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.85rem;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--accent-cyan);
-      background: rgba(0, 240, 255, 0.1);
-      border: 1px solid rgba(0, 240, 255, 0.3);
-      padding: 8px 18px;
-      border-radius: 999px;
-      margin-bottom: 28px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      background-color: var(--accent-cyan);
-      border-radius: 50%;
-      box-shadow: 0 0 10px var(--accent-cyan);
-      animation: pulse 1.5s infinite;
-    }
-
-    /* Main Heading */
-    h1 {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: 1px;
-      margin-bottom: 16px;
-      text-transform: uppercase;
-    }
-
-    .gradient-text {
-      display: block;
-      background: linear-gradient(90deg, #00f0ff, #ffffff, #a855f7, #00f0ff);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: shimmerText 4s linear infinite;
-      margin-top: 6px;
-    }
-
-    /* Subtitle */
-    .subtitle {
-      font-size: 1.15rem;
-      color: var(--text-muted);
-      max-width: 540px;
-      margin: 0 auto 36px auto;
-      line-height: 1.6;
-    }
-
-    .highlight {
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    /* Animated Progress Bar */
-    .loader-wrapper {
-      max-width: 460px;
-      margin: 0 auto 40px auto;
-    }
-
-    .loader-labels {
-      display: flex;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 999px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 75%;
-      background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan));
-      border-radius: 999px;
-      position: relative;
-      animation: loadPulse 3s ease-in-out infinite;
-    }
-
-    /* Quote Section */
-    .quote-box {
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      padding-top: 28px;
-      margin-top: 10px;
-    }
-
-    .quote {
-      font-family: 'Orbitron', sans-serif;
-      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
-      font-weight: 700;
-      letter-spacing: 2px;
-      color: #ffffff;
-      text-shadow: 0 0 20px rgba(0, 240, 255, 0.45);
-      animation: glowBreath 3s ease-in-out infinite alternate;
-    }
-
-    /* Keyframe Animations */
-    @keyframes gridMove {
-      0% { transform: translateY(0); }
-      100% { transform: translateY(50px); }
-    }
-
-    @keyframes floatOrb {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(30px, -30px) scale(1.15); }
-    }
-
-    @keyframes cardEntrance {
-      0% {
-        opacity: 0;
-        transform: translateY(30px) scale(0.96);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.6); opacity: 0.4; }
-    }
-
-    @keyframes shimmerText {
-      0% { background-position: 0% center; }
-      100% { background-position: 200% center; }
-    }
-
-    @keyframes loadPulse {
-      0% { width: 65%; filter: brightness(1); }
-      50% { width: 88%; filter: brightness(1.3); }
-      100% { width: 65%; filter: brightness(1); }
-    }
-
-    @keyframes glowBreath {
-      0% { text-shadow: 0 0 10px rgba(0, 240, 255, 0.25); }
-      100% { text-shadow: 0 0 25px rgba(0, 240, 255, 0.75), 0 0 40px rgba(112, 0, 255, 0.4); }
-    }
-
-    /* Mobile Adjustments */
-    @media (max-width: 480px) {
-      .container {
-        padding: 36px 24px;
-      }
-    }
-  </style>
 </head>
 <body>
 
