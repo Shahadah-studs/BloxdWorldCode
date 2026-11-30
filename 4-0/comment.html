@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BloxdWorldCode AI | BloxdWorldCode 4.0V</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/comment.css" />
+</head>
+<body>
+  <header class="bwc-header">
+    <div class="bwc-header-left">
+      <div class="bwc-menu-container" id="menuContainer">
+        <button type="button" class="bwc-menu-btn" id="menuBtn">
+          MENU <span class="bwc-arrow">▼</span>
+        </button>
+        <nav class="bwc-dropdown" aria-label="Main Navigation">
+          <a href="https://bloxd.io" target="_blank" rel="noopener noreferrer" class="bwc-dropdown-link">Play Bloxd.io</a>
+          <a href="/api.html" class="bwc-dropdown-link">Bloxd.io API's</a>
+          <a href="/commands.html" class="bwc-dropdown-link">Commands</a>
+          <a href="/comment.html" class="bwc-dropdown-link active">AI chatbot</a>
+          <a href="/chat.html" class="bwc-dropdown-link">CHAT</a>
+          <a href="/workshop.html" class="bwc-dropdown-link">WorkShop</a>
+          <a href="/code.html" class="bwc-dropdown-link">World Code</a>
+          <a href="/picture-maker.html" class="bwc-dropdown-link">Picture maker</a>
+          <a href="/policy.html" class="bwc-dropdown-link">Privacy and Policy</a>
+          <a href="/blog.html" class="bwc-dropdown-link">Blog / Announcements</a>
+        </nav>
+      </div>
+      <a href="/Index.html" class="bwc-brand">
+        <img src="/favicon.png" alt="BWC Logo" class="bwc-brand-logo" />
+        <span>BloxdWorldCode 4.0V</span>
+      </a>
+    </div>
+    <button type="button" class="bwc-clear-btn" id="clearChatBtn">Clear Chat</button>
+  </header>
+  <main class="bwc-chat-shell">
+    <section class="bwc-ai-banner">
+      
+        <img src="/favicon.png" alt="BloxdWorldCode AI" class="bwc-ai-avatar" />
+        <div>
+          <div class="bwc-ai-title-row">
+            <h1>BloxdWorldCode AI</h1>
+            <span class="bwc-status-pill">ONLINE • 4.0V EMULATOR</span>
+          </div>
+          <p>Ask for World Code scripts, Code Block snippets, chat commands, or Bloxd.io API help.</p>
+        </div>
+      </div>
+    </section>
+    <div class="bwc-suggestions" id="suggestionBar">
+      <button type="button" class="bwc-chip" data-prompt="Yo!">Yo!</button>
+      <button type="button" class="bwc-chip" data-prompt="Give me a teleport code">Teleport Script</button>
+      <button type="button" class="bwc-chip" data-prompt="How do I give an item?">Give Item</button>
+      <button type="button" class="bwc-chip" data-prompt="Make a custom !spawn chat command">!spawn Command</button>
+      <button type="button" class="bwc-chip" data-prompt="Reward coins on player kill">Kill Reward</button>
+      <button type="button" class="bwc-chip" data-prompt="Give speed effect">Speed Effect</button>
+    </div>
+    <section class="bwc-messages" id="chatMessages" aria-live="polite"></section>
+    <form class="bwc-input-bar" id="chatForm">
+      <input type="text" id="userInput" class="bwc-input" placeholder="Say Yo, ask for World Code, or type an API question..." autocomplete="off" required />
+      <button type="submit" class="bwc-send-btn">Send</button>
+    </form>
+  </main>
+  <footer class="bwc-footer">
+    <p>Shahadah Studios Elite -DO NOT USE THE WEB TITLE WITHOUT LICENSE-</p>
+  </footer>
+  <script src="/ai.js"></script>
+</body>
+</html>
