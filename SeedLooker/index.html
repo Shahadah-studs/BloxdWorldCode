@@ -6,14 +6,6 @@
   <title>SeedLooker — World Explorer | BloxdWorldCode</title>
   <link rel="icon" href="../favicon.png" />
   <link rel="stylesheet" href="./style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://jsdelivr.net",
-        "three/addons/": "https://jsdelivr.net"
-      }
-    }
-  </script>
 </head>
 <body>
 
@@ -105,7 +97,6 @@
     <div id="hud-bottom">Drag: Pan | Scroll: Zoom | Click: Lock Pin | Double-Click: Open 3D View</div>
   </main>
 
-  <!-- 3D Chunk Inspector Overlay -->
   <div id="modal-3d" class="hidden">
     <div id="modal-3d-header">
       <span id="modal-3d-title">3D Chunk Inspector (48×48 Area)</span>
@@ -117,7 +108,7 @@
 
   <script>
     if (window.location.hostname.endsWith('github.io')) {
-      const repoName = window.location.pathname.split('/')[1];
+      const repoName = window.location.pathname.split('/');
       if (repoName && repoName.toLowerCase() !== 'seedlooker') {
         document.getElementById('back-link').setAttribute('href', '/' + repoName + '/');
       }
