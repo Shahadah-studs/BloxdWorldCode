@@ -17,6 +17,29 @@ let camZ = 0;
 let zoom = 4;
 let lockedCoord = { x: 0, y: 64, z: 0 };
 
+let verifiedSeeds = [];
+let verifiedMapData = {};
+
+async function loadCommunityData() {
+  try {
+    const [seedsRes, mapRes] = await Promise.all([
+      fetch('./seeds.json'),
+      fetch('./map.json'),
+    ]);
+    if (seedsRes.ok) {
+      const sJson = await seedsRes.json();
+      verifiedSeeds = sJson.seeds || [];
+    }
+    if (mapRes.ok) {
+      const mJson = await mapRes.json();
+      verifiedMapData = mJson.worlds || {};
+    }
+    draw();
+  } catch (err) {
+    console.warn('Community JSON files not loaded yet:', err);
+  }
+}
+
 function getChunkCanvas(cx, cz, mode, sliceY) {
   const key = `${cx},${cz},${mode},${sliceY}`;
   if (chunkCache.has(key)) return chunkCache.get(key);
@@ -92,7 +115,34 @@ function draw() {
   ctx.lineTo(ox, oy + 8);
   ctx.stroke();
 
-  // Locked Pin
+  // Community Verified Pins from map.json
+  const activeSeed = getSeed();
+  const worldPins = verifiedMapData[activeSeed]?.pins || [];
+  worldPins.forEach((pin) => {
+    const sx = (pin.x - camX) * zoom + w / 2;
+    const sy = (pin.z - camZ) * zoom + h / 2;
+
+    ctx.fillStyle =
+      pin.type === 'ore'
+        ? '#22d3ee'
+        : pin.type === 'structure'
+          ? '#f59e0b'
+          : '#a855f7';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (zoom >= 1.5) {
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.fillText(`${pin.name} (${pin.x}, ${pin.y}, ${pin.z})`, sx + 9, sy + 4);
+    }
+  });
+
+  // User Locked Pin
   const px = (lockedCoord.x - camX) * zoom + w / 2;
   const py = (lockedCoord.z - camZ) * zoom + h / 2;
   ctx.fillStyle = '#3fb950';
@@ -103,12 +153,16 @@ function draw() {
   ctx.lineWidth = 1.5;
   ctx.stroke();
 
+  const isVerified = verifiedSeeds.some((s) => s.seed === activeSeed);
+  document.getElementById('top-seed').textContent = isVerified
+    ? `${activeSeed} ✓ Verified`
+    : activeSeed;
   document.getElementById('top-center').textContent = `${Math.round(camX)}, ${Math.round(camZ)}`;
   document.getElementById('top-zoom').textContent = `${zoom.toFixed(1)}x`;
 }
 
 function resizeCanvas() {
-  canvas.width = wrapper.clientWidth || (window.innerWidth - 350);
+  canvas.width = wrapper.clientWidth || window.innerWidth - 350;
   canvas.height = wrapper.clientHeight || window.innerHeight;
   draw();
 }
@@ -125,13 +179,46 @@ function syncURL() {
 function loadSeed(seedStr) {
   initWorld(seedStr);
   chunkCache.clear();
-  document.getElementById('top-seed').textContent = seedStr;
   document.getElementById('scan-results').innerHTML = '';
+
+  const worldPins = verifiedMapData[seedStr]?.pins || [];
+  if (worldPins.length > 0) {
+    const listEl = document.getElementById('scan-results');
+    listEl.innerHTML = worldPins
+      .map(
+        (p) =>
+          `<div class="scan-item" data-x="${p.x}" data-y="${p.y}" data-z="${p.z}">
+            <span>📍 <strong>${p.name}</strong></span>
+            <span class="val-green">${p.x}, ${p.y}, ${p.z}</span>
+          </div>`
+      )
+      .join('');
+    bindResultClicks(listEl);
+  }
+
   syncURL();
   draw();
 }
 
-// --- SMOOTH POINTER PANNING & ZOOMING ---
+function bindResultClicks(listEl) {
+  listEl.querySelectorAll('.scan-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const x = parseInt(item.dataset.x, 10);
+      const y = parseInt(item.dataset.y, 10);
+      const z = parseInt(item.dataset.z, 10);
+      if (Number.isNaN(x)) return;
+      camX = x;
+      camZ = z;
+      lockedCoord = { x, y, z };
+      document.getElementById('jump-x').value = x;
+      document.getElementById('jump-z').value = z;
+      syncURL();
+      draw();
+    });
+  });
+}
+
+// --- POINTER PANNING, ZOOMING & PIN LOCKING ---
 canvas.style.touchAction = 'none';
 let isDragging = false;
 let dragX = 0;
@@ -155,7 +242,7 @@ window.addEventListener('pointermove', (e) => {
   if (isDragging) {
     const dx = e.clientX - dragX;
     const dy = e.clientY - dragY;
-    if (Math.abs(dx) > 2 || Math.abs(dy) > 2) dragged = true;
+    if (Math.abs(dx) > 2 || Math.abs(dz) > 2) dragged = true;
     camX -= dx / zoom;
     camZ -= dy / zoom;
     dragX = e.clientX;
@@ -196,11 +283,24 @@ window.addEventListener('pointerup', (e) => {
   wrapper.style.cursor = 'grab';
 });
 
-wrapper.addEventListener('wheel', (e) => {
-  e.preventDefault();
-  zoom = Math.max(0.5, Math.min(24, zoom * (e.deltaY < 0 ? 1.25 : 0.8)));
-  draw();
-}, { passive: false });
+wrapper.addEventListener('dblclick', async () => {
+  try {
+    const mod = await import('./renderer3d.js');
+    mod.open3DInspector(lockedCoord.x, lockedCoord.z);
+  } catch (err) {
+    alert('3D Inspector error: ' + err.message);
+  }
+});
+
+wrapper.addEventListener(
+  'wheel',
+  (e) => {
+    e.preventDefault();
+    zoom = Math.max(0.5, Math.min(24, zoom * (e.deltaY < 0 ? 1.25 : 0.8)));
+    draw();
+  },
+  { passive: false }
+);
 
 // --- SIDEBAR CONTROLS ---
 document.getElementById('btn-load').addEventListener('click', () => {
@@ -224,77 +324,55 @@ document.getElementById('y-level').addEventListener('input', (e) => {
   draw();
 });
 
+
 document.getElementById('btn-scan').addEventListener('click', () => {
-  const target = document.getElementById('scan-target').value;
-  const listEl = document.getElementById('scan-results');
-  const hits = scanRadius(camX, camZ, target, 2500);
-
-  if (hits.length === 0) {
-    listEl.innerHTML = `<div class="scan-item"><span>No ${target} within 2,500m</span></div>`;
-    return;
-  }
-
-  listEl.innerHTML = hits
-    .map(
-      (h) =>
-        `<div class="scan-item" data-x="${h.x}" data-y="${h.y}" data-z="${h.z}">
-          <span><strong>${h.x}, ${h.y}, ${h.z}</strong></span>
-          <span class="val-blue">${h.dist}m away</span>
-        </div>`
-    )
-    .join('');
-
-  listEl.querySelectorAll('.scan-item').forEach((item) => {
-    item.addEventListener('click', () => {
-      const x = parseInt(item.dataset.x, 10);
-      const y = parseInt(item.dataset.y, 10);
-      const z = parseInt(item.dataset.z, 10);
-      camX = x;
-      camZ = z;
-      lockedCoord = { x, y, z };
-      document.getElementById('jump-x').value = x;
-      document.getElementById('jump-z').value = z;
-      syncURL();
-      draw();
-    });
-  });
+const target = document.getElementById('scan-target').value;
+const listEl = document.getElementById('scan-results');
+const hits = scanRadius(camX, camZ, target, 2500);
+if (hits.length === 0) {
+listEl.innerHTML = <div class="scan-item"><span>No ${target} within 2,500m</span></div>;
+return;
+}
+listEl.innerHTML = hits
+.map(
+(h) =>
+<div class="scan-item" data-x="${h.x}" data-y="${h.y}" data-z="${h.z}"> <span><strong>${h.x}, ${h.y}, ${h.z}</strong></span> <span class="val-blue">${h.dist}m away</span> </div>
+)
+.join('');
+bindResultClicks(listEl);
 });
-
 document.getElementById('btn-jump').addEventListener('click', () => {
-  const jx = parseInt(document.getElementById('jump-x').value, 10) || 0;
-  const jz = parseInt(document.getElementById('jump-z').value, 10) || 0;
-  camX = jx;
-  camZ = jz;
-  lockedCoord = { x: jx, y: getColumnData(jx, jz).height + 1, z: jz };
-  syncURL();
-  draw();
+const jx = parseInt(document.getElementById('jump-x').value, 10) || 0;
+const jz = parseInt(document.getElementById('jump-z').value, 10) || 0;
+camX = jx;
+camZ = jz;
+lockedCoord = { x: jx, y: getColumnData(jx, jz).height + 1, z: jz };
+syncURL();
+draw();
 });
-
 document.getElementById('btn-copy-tp').addEventListener('click', () => {
-  const code = `// BloxdWorldCode SeedLooker (${getSeed()})\napi.setPosition(myId, [${lockedCoord.x}, ${lockedCoord.y}, ${lockedCoord.z}]);`;
-  navigator.clipboard.writeText(code);
-  const btn = document.getElementById('btn-copy-tp');
-  btn.textContent = '✅ Copied!';
-  setTimeout(() => (btn.textContent = '📋 Copy TP Code'), 2000);
+const code = // BloxdWorldCode SeedLooker (${getSeed()})\napi.setPosition(myId, [${lockedCoord.x}, ${lockedCoord.y}, ${lockedCoord.z}]);;
+navigator.clipboard.writeText(code);
+const btn = document.getElementById('btn-copy-tp');
+btn.textContent = '✅ Copied!';
+setTimeout(() => (btn.textContent = '📋 Copy TP Code'), 2000);
 });
-
 document.getElementById('btn-open-3d')?.addEventListener('click', async () => {
-  try {
-    const mod = await import('./renderer3d.js');
-    mod.open3DInspector(lockedCoord.x, lockedCoord.z);
-  } catch (err) {
-    alert('3D Inspector error: ' + err.message);
-  }
+try {
+const mod = await import('./renderer3d.js');
+mod.open3DInspector(lockedCoord.x, lockedCoord.z);
+} catch (err) {
+alert('3D Inspector error: ' + err.message);
+}
 });
-
 document.getElementById('btn-share').addEventListener('click', () => {
-  syncURL();
-  navigator.clipboard.writeText(window.location.href);
-  const btn = document.getElementById('btn-share');
-  btn.textContent = '✅ Copied';
-  setTimeout(() => (btn.textContent = '🔗 Share'), 2000);
+syncURL();
+navigator.clipboard.writeText(window.location.href);
+const btn = document.getElementById('btn-share');
+btn.textContent = '✅ Copied';
+setTimeout(() => (btn.textContent = '🔗 Share'), 2000);
 });
-
+// Startup
 const params = new URLSearchParams(window.location.search);
 const startSeed = params.get('seed') || 'BloxdElite2026';
 camX = parseInt(params.get('x'), 10) || 0;
@@ -302,3 +380,4 @@ camZ = parseInt(params.get('z'), 10) || 0;
 document.getElementById('seed-input').value = startSeed;
 loadSeed(startSeed);
 resizeCanvas();
+loadCommunityData();
