@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/favicon.png?v=5">
+    <title>BloxdWorldCode - Official Bloxd.io API docs</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: radial-gradient(circle at top, #18221b 0%, #121814 75%); color: #e6ede6; min-height: 100vh; padding: 40px 20px; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; position: relative; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .square { position: absolute; background: transparent; border-radius: 6px; animation: fall linear infinite; bottom: 100%; }
+  .square:nth-child(1) { left: 8%; width: 36px; height: 36px; border: 2px solid rgba(92, 148, 110, 0.22); animation-duration: 14s; }
+  .square:nth-child(2) { left: 22%; width: 20px; height: 20px; border: 2px solid rgba(110, 155, 194, 0.2); animation-duration: 10s; animation-delay: 2s; }
+  .square:nth-child(3) { left: 78%; width: 44px; height: 44px; border: 2px solid rgba(92, 148, 110, 0.2); animation-duration: 16s; animation-delay: 3s; }
+  .square:nth-child(4) { left: 90%; width: 24px; height: 24px; border: 2px solid rgba(110, 155, 194, 0.18); animation-duration: 12s; animation-delay: 0.5s; }
+  @keyframes fall {
+    0% { transform: translateY(-10%) rotate(0deg); opacity: 0; }
+    15%, 85% { opacity: 0.35; }
+    100% { transform: translateY(115vh) rotate(360deg); opacity: 0; }
+  }
+  .sword-ground-scene { position: fixed; bottom: -20px; left: 50%; transform: translateX(-50%); width: 100%; height: 100vh; z-index: 1; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; opacity: 0.14; }
+  .pixel-sword { width: 56px; height: 210px; background: linear-gradient(to bottom, #6e9bc2 65%, #7c5c4b 65%); border: 3px solid #314237; border-radius: 6px; position: relative; transform: rotate(180deg); animation: stabFloat 4s ease-in-out infinite alternate; }
+  .pixel-sword::before { content: ''; position: absolute; top: 65%; left: -28px; width: 106px; height: 18px; background-color: #9cd1ad; border: 3px solid #314237; border-radius: 4px; }
+  .pixel-ground-line { width: 120%; height: 32px; background: linear-gradient(90deg, #1b241e 0%, #263d2d 50%, #1b241e 100%); border-top: 3px solid #314237; margin-top: -12px; }
+  @keyframes stabFloat {
+    0% { transform: rotate(180deg) translateY(0px); }
+    100% { transform: rotate(180deg) translateY(10px); }
+  }
+  .header { text-align: center; margin-bottom: 32px; width: 100%; max-width: 1050px; z-index: 2; position: relative; padding-top: 10px; }
+  .top-left-btn { position: absolute; top: 0; left: 0; background-color: #2b4466; color: #e6ede6; border: 1px solid #456591; border-radius: 10px; padding: 10px 18px; text-decoration: none; font-size: 0.9rem; font-weight: 700; transition: background-color 0.2s ease, transform 0.15s ease; }
+  .top-left-btn:hover { background-color: #35547d; transform: translateY(-1px); }
+  h1 { font-size: clamp(1.85rem, 4vw, 2.5rem); font-weight: 800; color: #e6ede6; margin: 36px 0 12px; letter-spacing: -0.02em; line-height: 1.25; }
+  .subtitle { font-size: 0.96rem; color: #a8b8ab; max-width: 680px; margin: 0 auto; line-height: 1.65; }
+  .api-container { width: 100%; max-width: 1050px; background-color: #1b241e; padding: 28px 32px; border: 1px solid #314237; border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); z-index: 2; }
+  .api-card { border-bottom: 1px solid #314237; padding: 24px 0; }
+  .api-card:first-child { padding-top: 4px; }
+  .api-card:last-child { border-bottom: none; padding-bottom: 4px; }
+  .api-route { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+  .tag-engine { background-color: #263d2d; color: #9cd1ad; border: 1px solid rgba(156, 209, 173, 0.25); border-radius: 6px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+  .endpoint { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 1.02rem; font-weight: 700; color: #e6ede6; word-break: break-word; }
+  .description { font-size: 0.92rem; color: #a8b8ab; line-height: 1.6; margin-bottom: 14px; }
+  .code-block { background-color: #0f1511; border: 1px solid #25332a; border-radius: 10px; padding: 14px 16px; font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.85rem; color: #cbe0cf; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; }
+  @media (max-width: 900px) {
+    body { padding: 24px 14px; }
+    .top-left-btn { position: static; display: inline-block; margin-bottom: 10px; }
+    h1 { margin-top: 12px; }
+    .api-container { padding: 20px 18px; }
+    .endpoint { font-size: 0.9rem; }
+    .code-block { font-size: 0.8rem; }
+  }
+</style>
+
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="square"></div>
+        <div class="square"></div>
+        <div class="square"></div>
+        <div class="square"></div>
+    </div>
+
+    <div class="sword-ground-scene">
+        <div class="pixel-sword"></div>
+        <div class="pixel-ground-line"></div>
+    </div>
+
+    <div class="header">
+        <a href="/index.html" class="top-left-btn">< HOME</a>
+        <h1>BLOXD CODE API</h1>
+        <p class="subtitle">Cracking open the official documentation directly from bloxd.io/docs!</p>
+    </div>
+
+    <div class="api-container">
+        
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">CHAT</span>
+                <span class="endpoint">api.sendMessage(playerId, "text", options)</span>
+            </div>
+            <p class="description">Slide right into a specific player's chat feed. Perfect for whispering hidden hints or displaying custom server alert messages in style.</p>
+            <div class="code-block">api.sendMessage(playerId, "Welcome to the 10th best fan lobby!", { color: "cyan" });</div>
+        </div>
+
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">CHAT</span>
+                <span class="endpoint">api.broadcastMessage("text", options)</span>
+            </div>
+            <p class="description">Got big news? Use this to send a global chat announcement that every single block-builder currently in the server will see instantly.</p>
+            <div class="code-block">api.broadcastMessage("Server rebooting for an epic update!", { color: "red" });</div>
+        </div>
+
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">UI</span>
+                <span class="endpoint">api.sendFlyingMiddleMessage(playerId, ["text"], speed)</span>
+            </div>
+            <p class="description">Need to grab someone's attention? Force text to fly right across the middle of their screen at whatever speed you choose.</p>
+            <div class="code-block">api.sendFlyingMiddleMessage(myId, ["LEVEL UP!"], 100);</div>
+        </div>
+
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">PHYSICS</span>
+                <span class="endpoint">api.setVelocity(playerId, x, y, z)</span>
+            </div>
+            <p class="description">Launch your players across the arena! Hard-sets velocity along the X, Y, and Z axes. Perfect for launching jump pads or creating speed zones.</p>
+            <div class="code-block">api.setVelocity(myId, 0, 9, 0);</div>
+        </div>
+
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">PHYSICS</span>
+                <span class="endpoint">api.applyImpulse(playerId, x, y, z)</span>
+            </div>
+            <p class="description">YEET! Applies instant physics momentum vectors onto a player entity. Incredible for knockback weapons and gravity triggers.</p>
+            <div class="code-block">api.applyImpulse(myId, 9, 0, 9);</div>
+        </div>
+
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">KILLFEED</span>
+                <span class="endpoint">api.addCustomKillfeedMessage(options)</span>
+            </div>
+            <p class="description">Inject custom combat lines directly onto the global battle feed logs. Track spectacular custom elimination records effortlessly.</p>
+            <div class="code-block">api.addCustomKillfeedMessage({ name: 'Bob', colour: 'orange', message: 'was vanished into the void' });</div>
+        </div>
+
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">HEALTH</span>
+                <span class="endpoint">api.getHealth(playerId) / api.setHealth(playerId, amount)</span>
+            </div>
+            <p class="description">Keep track of player lifelines. Use this pairing to grab their current health values, check them, or instantly replenish their life pool.</p>
+            <div class="code-block">const oldHealth = api.getHealth(myId);
+api.setHealth(myId, 100);</div>
+        </div>
+
+        <div class="api-card">
+            <div class="api-route">
+                <span class="tag-engine">SYSTEM</span>
+                <span class="endpoint">api.log("text")</span>
+            </div>
+            <p class="description">Is your custom loop behavior acting weird? Print critical data directly out into your local developer screen tracker to crush bugs immediately.</p>
+            <div class="code-block">api.log("Coordinate tracking system fully operational!");</div>
+        </div>
+
+    </div>
+</body>
