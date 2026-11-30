@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="/favicon.png?v=5">
+    <title>BloxdWorldCode - Community Chat</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: radial-gradient(circle at top, #18221b 0%, #121814 75%); color: #e6ede6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; position: relative; padding: 36px 20px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .square { position: absolute; background: transparent; border-radius: 6px; animation: fall linear infinite; bottom: 100%; }
+  .square:nth-child(1) { left: 6%; width: 36px; height: 36px; border: 2px solid rgba(92, 148, 110, 0.22); animation-duration: 14s; }
+  .square:nth-child(2) { left: 20%; width: 20px; height: 20px; border: 2px solid rgba(110, 155, 194, 0.2); animation-duration: 10s; animation-delay: 2s; }
+  .square:nth-child(3) { left: 80%; width: 44px; height: 44px; border: 2px solid rgba(92, 148, 110, 0.2); animation-duration: 16s; animation-delay: 3s; }
+  .square:nth-child(4) { left: 92%; width: 24px; height: 24px; border: 2px solid rgba(110, 155, 194, 0.18); animation-duration: 12s; animation-delay: 0.5s; }
+  @keyframes fall { 0% { transform: translateY(-10%) rotate(0deg); opacity: 0; } 15%, 85% { opacity: 0.35; } 100% { transform: translateY(115vh) rotate(360deg); opacity: 0; } }
+  .nav-container { position: absolute; top: 24px; left: 24px; z-index: 20; }
+  .dropdown { position: relative; display: inline-block; padding-bottom: 12px; }
+  .dropbtn { background-color: #2b4466; color: #e6ede6; border: 1px solid #456591; border-radius: 10px; padding: 10px 18px; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: background-color 0.2s ease; }
+  .dropdown:hover .dropbtn { background-color: #35547d; }
+  .dropdown-content { display: none; position: absolute; top: 48px; left: 0; background-color: #232f27; min-width: 245px; border: 1px solid #314237; border-radius: 12px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); padding: 8px; z-index: 99999; }
+  .dropdown:hover .dropdown-content { display: block; animation: menuFade 0.18s ease-out; }
+  @keyframes menuFade { 0% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 1; transform: translateY(0); } }
+  .dropdown-content a { color: #e6ede6; padding: 9px 14px; text-decoration: none; display: block; font-size: 0.9rem; font-weight: 500; border-radius: 8px; transition: background-color 0.15s ease, color 0.15s ease; text-align: left; }
+  .dropdown-content a:hover { background-color: rgba(92, 148, 110, 0.22); color: #ffffff; }
+  .header-section { text-align: center; margin-bottom: 24px; z-index: 2; max-width: 1200px; margin-top: 52px; }
+  h1 { font-size: clamp(1.85rem, 4vw, 2.4rem); font-weight: 800; color: #e6ede6; margin-bottom: 10px; letter-spacing: -0.02em; }
+  .chat-container { width: 100%; max-width: 1200px; background-color: #1b241e; border: 1px solid #314237; border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); z-index: 2; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .minnit-chat-sembed { width: 100% !important; margin: 0 auto; display: block !important; border: 1px solid #314237; border-radius: 12px; overflow: hidden; }
+  @media (max-width: 900px) {
+    body { padding: 24px 12px; }
+    .nav-container { top: 16px; left: 16px; }
+    .header-section { margin-top: 48px; }
+    .chat-container { padding: 12px; }
+  }
+</style>
+
+</head>
+<body>
+
+    <div class="bg-animation">
+        <div class="square"></div>
+        <div class="square"></div>
+        <div class="square"></div>
+        <div class="square"></div>
+    </div>
+
+    <nav class="nav-container">
+        <div class="dropdown">
+            <button class="dropbtn">MENU ▼</button>
+            <div class="dropdown-content">
+                <a href="/">Home</a>
+                <a href="/main.html">Commands</a>
+                <a href="/code.html">World Code List</a>
+                <a href="/api.html">Bloxd.io API's</a>
+                <a href="/bloxd.html">Play Bloxd.io</a>
+                <a href="/comment.html">AI Chat</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="header-section">
+        <h1>Community Chat - BloxdWorldCode</h1>
+    </div>
+
+    <div class="chat-container">
+        <script src="https://minnit.chat/js/embed.js?c=1772345192" defer></script><span style="display: none;" class="minnit-chat-sembed" data-chatname="https://organizations.minnit.chat/943093458861208/c/Main?embed" data-style="width:90%; height:500px; max-height:90vh;" data-version="1.55">Chat</span><p class="powered-by-minnit"><a href="https://minnit.chat" target="_blank"></a></p>
+    </div>
+
+</body>
+</html>
