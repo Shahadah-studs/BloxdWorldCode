@@ -29,7 +29,7 @@ export default function HomePage() {
 
   return (
     <div className="bwc-wrapper">
-      {/* Top Navigation Bar with Hover/Click Dropdown */}
+      {/* Top Navigation Bar */}
       <header className="bwc-header">
         <div
           className="bwc-menu-container"
@@ -77,11 +77,11 @@ export default function HomePage() {
           className="bwc-updates-trigger"
           onClick={() => setShowAnnouncement(true)}
         >
-          What&apos;s New ✨
+          What&apos;s New in 4.0V ✨
         </button>
       </header>
 
-      {/* What's New Modal / Banner */}
+      {/* What's New Modal */}
       {showAnnouncement && (
         <div
           className="bwc-modal-backdrop"
@@ -100,12 +100,16 @@ export default function HomePage() {
             </button>
 
             <h2 id="whats-new-title" className="bwc-modal-heading">
-              What&apos;s New ✨
+              Welcome to BWC 4.0V ✨
             </h2>
 
-            <span className="bwc-badge">NEW UPDATE</span>
+            <span className="bwc-badge">VERSION 4.0V LIVE</span>
 
             <ul className="bwc-update-list">
+              <li>
+                <strong>■ Rebuilt in React + TSX:</strong> Faster navigation and
+                smoother tools across all of BloxdWorldCode!
+              </li>
               <li>
                 <strong>■ Official Blog:</strong> BWC now has an announcements
                 page!
@@ -147,7 +151,7 @@ export default function HomePage() {
             <span className="bwc-logo-block">BWC</span>
           </div>
 
-          <h1 className="bwc-title">BloxdWorldCode</h1>
+          <h1 className="bwc-title">BloxdWorldCode 4.0V</h1>
 
           <Link href="/main" className="bwc-enter-btn">
             ENTER
