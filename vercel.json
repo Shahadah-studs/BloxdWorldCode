@@ -1,4 +1,6 @@
 {
   "cleanUrls": true,
   "trailingSlash": true
+  "buildCommand": "cd Seedlooker && npm install && npm run build",
+  "outputDirectory": "."
 }
