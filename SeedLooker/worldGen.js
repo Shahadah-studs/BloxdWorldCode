@@ -109,9 +109,9 @@ export function getColumnData(wx, wz) {
 
   const shade = height >= SEA_LEVEL ? (height - SEA_LEVEL) * 0.9 : 0;
   const rgb = [
-    Math.max(0, Math.min(255, Math.floor(color[0] + shade))),
-    Math.max(0, Math.min(255, Math.floor(color[1] + shade))),
-    Math.max(0, Math.min(255, Math.floor(color[2] + shade))),
+    Math.max(0, Math.min(255, Math.floor(color + shade))),
+    Math.max(0, Math.min(255, Math.floor(color + shade))),
+    Math.max(0, Math.min(255, Math.floor(color + shade))),
   ];
 
   return { height, biome, rgb };
@@ -120,25 +120,25 @@ export function getColumnData(wx, wz) {
 export function getSliceBlock(wx, wy, wz, surfaceHeight) {
   if (wy > surfaceHeight) {
     return wy <= SEA_LEVEL
-      ? { name: 'Water', rgb: [43, 127, 255] }
-      : { name: 'Sky Air', rgb: [13, 17, 23] };
+      ? { name: 'Water', rgb: }
+      : { name: 'Sky Air', rgb: };
   }
 
   const c1 = Math.abs(noiseCaveA(wx * 0.045 + wy * 0.03, wz * 0.045 - wy * 0.03));
   const c2 = Math.abs(noiseCaveB(wx * 0.045 - wy * 0.02, wz * 0.045 + wy * 0.02));
   if (c1 < 0.055 && c2 < 0.065 && wy < surfaceHeight - 2) {
-    if (wy <= 10) return { name: 'Lava Pool', rgb: [249, 115, 22] };
-    return { name: 'Cave Air', rgb: [17, 24, 39] };
+    if (wy <= 10) return { name: 'Lava Pool', rgb: };
+    return { name: 'Cave Air', rgb: };
   }
 
   const oreVal = noiseOre(wx * 0.22 + wy * 0.31, wz * 0.22 - wy * 0.19);
-  if (wy <= 16 && oreVal > 0.56) return { name: 'Diamond / Rare Ore', rgb: [34, 211, 238] };
-  if (wy <= 32 && oreVal < -0.55) return { name: 'Gold Ore', rgb: [250, 204, 21] };
-  if (wy <= 54 && oreVal > 0.48) return { name: 'Iron Ore', rgb: [214, 211, 209] };
+  if (wy <= 16 && oreVal > 0.56) return { name: 'Diamond / Rare Ore', rgb: };
+  if (wy <= 32 && oreVal < -0.55) return { name: 'Gold Ore', rgb: };
+  if (wy <= 54 && oreVal > 0.48) return { name: 'Iron Ore', rgb: };
 
-  if (wy === surfaceHeight) return { name: 'Top Soil', rgb: [76, 175, 80] };
-  if (wy >= surfaceHeight - 3) return { name: 'Dirt', rgb: [121, 85, 72] };
-  return { name: 'Stone', rgb: [82, 82, 91] };
+  if (wy === surfaceHeight) return { name: 'Top Soil', rgb: };
+  if (wy >= surfaceHeight - 3) return { name: 'Dirt', rgb: };
+  return { name: 'Stone', rgb: };
 }
 
 export function scanRadius(centerX, centerZ, target, radius = 2500) {
