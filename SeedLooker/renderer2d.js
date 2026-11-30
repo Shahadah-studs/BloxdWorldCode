@@ -1,162 +1,294 @@
-import { SEA_LEVEL, getColumnData } from './worldGen.js';
+import {
+  CHUNK_SIZE,
+  getSeed,
+  initWorld,
+  getColumnData,
+  getSliceBlock,
+  scanRadius,
+} from './worldGen.js';
 
-let THREE, OrbitControls;
-let scene, camera, renderer, controls, terrainGroup;
-let initialized = false;
+const canvas = document.getElementById('world-canvas');
+const ctx = canvas.getContext('2d');
+const wrapper = document.getElementById('map-wrapper');
+const chunkCache = new Map();
 
-const BLOCK_COLORS = {
-  water: 0x2b7fff,
-  sand: 0xe8da9b,
-  grass: 0x4caf50,
-  forest: 0x2e7d32,
-  desert: 0xe3d598,
-  mesa: 0xd97706,
-  snow: 0xf1f5f9,
-  dirt: 0x795548,
-  stone: 0x71717a,
-  pin: 0xff3b30,
-};
+let camX = 0;
+let camZ = 0;
+let zoom = 4;
+let lockedCoord = { x: 0, y: 64, z: 0 };
 
-async function initThree() {
-  THREE = await import('https://jsdelivr.net');
-  const controlsMod = await import('https://jsdelivr.net');
-  OrbitControls = controlsMod.OrbitControls;
+function getChunkCanvas(cx, cz, mode, sliceY) {
+  const key = `${cx},${cz},${mode},${sliceY}`;
+  if (chunkCache.has(key)) return chunkCache.get(key);
 
-  const container = document.getElementById('three-container');
-  scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d1117);
-  scene.fog = new THREE.FogExp2(0x0d1117, 0.012);
+  const off = document.createElement('canvas');
+  off.width = CHUNK_SIZE;
+  off.height = CHUNK_SIZE;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(CHUNK_SIZE, CHUNK_SIZE);
+  const data = img.data;
 
-  camera = new THREE.PerspectiveCamera(
-    50,
-    container.clientWidth / container.clientHeight,
-    0.1,
-    500
-  );
-  camera.position.set(40, 42, 40);
+  for (let lz = 0; lz < CHUNK_SIZE; lz++) {
+    for (let lx = 0; lx < CHUNK_SIZE; lx++) {
+      const wx = cx * CHUNK_SIZE + lx;
+      const wz = cz * CHUNK_SIZE + lz;
+      const col = getColumnData(wx, wz);
+      const pixel = mode === 'slice' ? getSliceBlock(wx, sliceY, wz, col.height) : col;
 
-  renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.setPixelRatio(window.devicePixelRatio);
-  container.appendChild(renderer.domElement);
-
-  controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  controls.target.set(0, 12, 0);
-
-  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-  const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-  dirLight.position.set(35, 60, 25);
-  scene.add(dirLight);
-
-  terrainGroup = new THREE.Group();
-  scene.add(terrainGroup);
-
-  window.addEventListener('resize', () => {
-    if (document.getElementById('modal-3d').classList.contains('hidden')) return;
-    camera.aspect = container.clientWidth / container.clientHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(container.clientWidth, container.clientHeight);
-  });
-
-  function animate() {
-    requestAnimationFrame(animate);
-    if (!document.getElementById('modal-3d').classList.contains('hidden')) {
-      controls.update();
-      renderer.render(scene, camera);
+      const idx = (lz * CHUNK_SIZE + lx) * 4;
+      data[idx] = pixel.r;
+      data[idx + 1] = pixel.g;
+      data[idx + 2] = pixel.b;
+      data[idx + 3] = 255;
     }
   }
-  animate();
-  initialized = true;
+
+  octx.putImageData(img, 0, 0);
+  chunkCache.set(key, off);
+  return off;
 }
 
-export async function open3DInspector(centerX, centerZ) {
-  const modal = document.getElementById('modal-3d');
-  modal.classList.remove('hidden');
-  document.getElementById('modal-3d-title').textContent =
-    `3D Chunk Inspector — Loading (${centerX}, ${centerZ})...`;
+function draw() {
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = '#090c10';
+  ctx.fillRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = false;
 
-  if (!initialized) await initThree();
+  const mode = document.getElementById('view-mode').value;
+  const sliceY = parseInt(document.getElementById('y-level').value, 10);
 
-  document.getElementById('modal-3d-title').textContent =
-    `3D Chunk Inspector — Centered at (${centerX}, ${centerZ})`;
+  const halfW = w / 2 / zoom;
+  const halfH = h / 2 / zoom;
+  const minCX = Math.floor((camX - halfW) / CHUNK_SIZE) - 1;
+  const maxCX = Math.floor((camX + halfW) / CHUNK_SIZE) + 1;
+  const minCZ = Math.floor((camZ - halfH) / CHUNK_SIZE) - 1;
+  const maxCZ = Math.floor((camZ + halfH) / CHUNK_SIZE) + 1;
+  const chunkPx = CHUNK_SIZE * zoom;
 
-  const container = document.getElementById('three-container');
-  camera.aspect = container.clientWidth / container.clientHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(container.clientWidth, container.clientHeight);
+  for (let cx = minCX; cx <= maxCX; cx++) {
+    for (let cz = minCZ; cz <= maxCZ; cz++) {
+      const img = getChunkCanvas(cx, cz, mode, sliceY);
+      const sx = Math.floor((cx * CHUNK_SIZE - camX) * zoom + w / 2);
+      const sy = Math.floor((cz * CHUNK_SIZE - camZ) * zoom + h / 2);
+      ctx.drawImage(img, sx, sy, Math.ceil(chunkPx), Math.ceil(chunkPx));
 
-  while (terrainGroup.children.length > 0) {
-    const obj = terrainGroup.children;
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) obj.material.dispose();
-    terrainGroup.remove(obj);
-  }
-
-  const RADIUS = 24;
-  const buckets = {
-    water: [], sand: [], grass: [], forest: [],
-    desert: [], mesa: [], snow: [], dirt: [], stone: [], pin: [],
-  };
-
-  let centerTopY = 15;
-
-  for (let dx = -RADIUS; dx < RADIUS; dx++) {
-    for (let dz = -RADIUS; dz < RADIUS; dz++) {
-      const wx = centerX + dx;
-      const wz = centerZ + dz;
-      const col = getColumnData(wx, wz);
-
-      const h = Math.max(2, Math.floor((col.height - SEA_LEVEL) * 0.65 + 14));
-      const waterY = 14;
-
-      if (dx === 0 && dz === 0) centerTopY = Math.max(h, waterY) + 1;
-
-      for (let y = 0; y <= Math.max(h, waterY); y++) {
-        if (y <= h) {
-          let type = 'stone';
-          if (y === h) {
-            if (col.biome === 'Beach') type = 'sand';
-            else if (col.biome === 'Snow Peaks') type = 'snow';
-            else if (col.biome === 'Mesa / Badlands') type = 'mesa';
-            else if (col.biome === 'Desert') type = 'desert';
-            else if (col.biome === 'Dense Forest') type = 'forest';
-            else type = 'grass';
-          } else if (y >= h - 2) {
-            type = 'dirt';
-          }
-          buckets[type].push({ x: dx, y, z: dz });
-        } else if (y <= waterY) {
-          buckets.water.push({ x: dx, y, z: dz });
-        }
+      if (zoom >= 2.5) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+        ctx.strokeRect(sx, sy, chunkPx, chunkPx);
       }
     }
   }
 
-  buckets.pin.push({ x: 0, y: centerTopY, z: 0 });
-  buckets.pin.push({ x: 0, y: centerTopY + 1, z: 0 });
+  const ox = (0 - camX) * zoom + w / 2;
+  const oy = (0 - camZ) * zoom + h / 2;
+  ctx.strokeStyle = '#ff3b30';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(ox - 8, oy);
+  ctx.lineTo(ox + 8, oy);
+  ctx.moveTo(ox, oy - 8);
+  ctx.lineTo(ox, oy + 8);
+  ctx.stroke();
 
-  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  const dummy = new THREE.Object3D();
+  const px = (lockedCoord.x - camX) * zoom + w / 2;
+  const py = (lockedCoord.z - camZ) * zoom + h / 2;
+  ctx.fillStyle = '#3fb950';
+  ctx.beginPath();
+  ctx.arc(px, py, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
 
-  Object.entries(buckets).forEach(([type, coords]) => {
-    if (coords.length === 0) return;
-    const mat = new THREE.MeshLambertMaterial({
-      color: BLOCK_COLORS[type],
-      transparent: type === 'water',
-      opacity: type === 'water' ? 0.78 : 1.0,
-    });
-    const mesh = new THREE.InstancedMesh(boxGeo, mat, coords.length);
-    coords.forEach((pos, idx) => {
-      dummy.position.set(pos.x, pos.y, pos.z);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(idx, dummy.matrix);
-    });
-    mesh.instanceMatrix.needsUpdate = true;
-    terrainGroup.add(mesh);
-  });
+  document.getElementById('top-center').textContent = `${Math.round(camX)}, ${Math.round(camZ)}`;
+  document.getElementById('top-zoom').textContent = `${zoom.toFixed(1)}x`;
 }
 
-document.getElementById('btn-close-3d').addEventListener('click', () => {
-  document.getElementById('modal-3d').classList.add('hidden');
+function resizeCanvas() {
+  canvas.width = wrapper.clientWidth || (window.innerWidth - 350);
+  canvas.height = wrapper.clientHeight || window.innerHeight;
+  draw();
+}
+window.addEventListener('resize', resizeCanvas);
+
+function syncURL() {
+  const params = new URLSearchParams();
+  params.set('seed', getSeed());
+  params.set('x', Math.round(camX));
+  params.set('z', Math.round(camZ));
+  history.replaceState(null, '', '?' + params.toString());
+}
+
+function loadSeed(seedStr) {
+  initWorld(seedStr);
+  chunkCache.clear();
+  document.getElementById('top-seed').textContent = seedStr;
+  document.getElementById('scan-results').innerHTML = '';
+  syncURL();
+  draw();
+}
+
+let isDragging = false;
+let dragX = 0;
+let dragZ = 0;
+let dragged = false;
+
+canvas.addEventListener('mousedown', (e) => {
+  isDragging = true;
+  dragged = false;
+  dragX = e.clientX;
+  dragZ = e.clientY;
 });
+
+window.addEventListener('mouseup', (e) => {
+  if (isDragging && !dragged && e.target === canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const wx = Math.floor((e.clientX - rect.left - canvas.width / 2) / zoom + camX);
+    const wz = Math.floor((e.clientY - rect.top - canvas.height / 2) / zoom + camZ);
+    const col = getColumnData(wx, wz);
+    const mode = document.getElementById('view-mode').value;
+    const wy = mode === 'slice' ? parseInt(document.getElementById('y-level').value, 10) : col.height + 1;
+
+    lockedCoord = { x: wx, y: wy, z: wz };
+    document.getElementById('jump-x').value = wx;
+    document.getElementById('jump-z').value = wz;
+    syncURL();
+    draw();
+  }
+  isDragging = false;
+});
+
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const mz = e.clientY - rect.top;
+
+  if (isDragging) {
+    const dx = e.clientX - dragX;
+    const dz = e.clientY - dragZ;
+    if (Math.abs(dx) > 2 || Math.abs(dz) > 2) dragged = true;
+    camX -= dx / zoom;
+    camZ -= dz / zoom;
+    dragX = e.clientX;
+    dragZ = e.clientY;
+    draw();
+  }
+
+  const wx = Math.floor((mx - canvas.width / 2) / zoom + camX);
+  const wz = Math.floor((mz - canvas.height / 2) / zoom + camZ);
+  const col = getColumnData(wx, wz);
+  const mode = document.getElementById('view-mode').value;
+  const sliceY = parseInt(document.getElementById('y-level').value, 10);
+
+  document.getElementById('hud-coords').textContent = `${wx}, ${mode === 'slice' ? sliceY : col.height}, ${wz}`;
+  document.getElementById('hud-chunk').textContent = `${Math.floor(wx / CHUNK_SIZE)}, ${Math.floor(wz / CHUNK_SIZE)}`;
+  document.getElementById('hud-biome').textContent =
+    mode === 'slice' ? `${getSliceBlock(wx, sliceY, wz, col.height).name} (${col.biome})` : col.biome;
+});
+
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  zoom = Math.max(0.5, Math.min(24, zoom * (e.deltaY < 0 ? 1.25 : 0.8)));
+  draw();
+}, { passive: false });
+
+document.getElementById('btn-load').addEventListener('click', () => {
+  loadSeed(document.getElementById('seed-input').value.trim() || 'BloxdElite2026');
+});
+
+document.getElementById('btn-random').addEventListener('click', () => {
+  const rnd = String(Math.floor(100000000 + Math.random() * 900000000));
+  document.getElementById('seed-input').value = rnd;
+  loadSeed(rnd);
+});
+
+document.getElementById('view-mode').addEventListener('change', (e) => {
+  const isSlice = e.target.value === 'slice';
+  document.getElementById('y-slider-group').classList.toggle('disabled-group', !isSlice);
+  draw();
+});
+
+document.getElementById('y-level').addEventListener('input', (e) => {
+  document.getElementById('y-val').textContent = `Y = ${e.target.value}`;
+  draw();
+});
+
+document.getElementById('btn-scan').addEventListener('click', () => {
+  const target = document.getElementById('scan-target').value;
+  const listEl = document.getElementById('scan-results');
+  const hits = scanRadius(camX, camZ, target, 2500);
+
+  if (hits.length === 0) {
+    listEl.innerHTML = `<div class="scan-item"><span>No ${target} within 2,500m</span></div>`;
+    return;
+  }
+
+  listEl.innerHTML = hits
+    .map(
+      (h) =>
+        `<div class="scan-item" data-x="${h.x}" data-y="${h.y}" data-z="${h.z}">
+          <span><strong>${h.x}, ${h.y}, ${h.z}</strong></span>
+          <span class="val-blue">${h.dist}m away</span>
+        </div>`
+    )
+    .join('');
+
+  listEl.querySelectorAll('.scan-item').forEach((item) => {
+    item.addEventListener('click', () => {
+      const x = parseInt(item.dataset.x, 10);
+      const y = parseInt(item.dataset.y, 10);
+      const z = parseInt(item.dataset.z, 10);
+      camX = x;
+      camZ = z;
+      lockedCoord = { x, y, z };
+      document.getElementById('jump-x').value = x;
+      document.getElementById('jump-z').value = z;
+      syncURL();
+      draw();
+    });
+  });
+});
+
+document.getElementById('btn-jump').addEventListener('click', () => {
+  const jx = parseInt(document.getElementById('jump-x').value, 10) || 0;
+  const jz = parseInt(document.getElementById('jump-z').value, 10) || 0;
+  camX = jx;
+  camZ = jz;
+  lockedCoord = { x: jx, y: getColumnData(jx, jz).height + 1, z: jz };
+  syncURL();
+  draw();
+});
+
+document.getElementById('btn-copy-tp').addEventListener('click', () => {
+  const code = `// BloxdWorldCode SeedLooker (${getSeed()})\napi.setPosition(myId, [${lockedCoord.x}, ${lockedCoord.y}, ${lockedCoord.z}]);`;
+  navigator.clipboard.writeText(code);
+  const btn = document.getElementById('btn-copy-tp');
+  btn.textContent = '✅ Copied!';
+  setTimeout(() => (btn.textContent = '📋 Copy TP Code'), 2000);
+});
+
+document.getElementById('btn-open-3d')?.addEventListener('click', async () => {
+  try {
+    const mod = await import('./renderer3d.js');
+    mod.open3DInspector(lockedCoord.x, lockedCoord.z);
+  } catch {
+    alert('Create renderer3d.js in SeedLooker/ to enable the 3D view!');
+  }
+});
+
+document.getElementById('btn-share').addEventListener('click', () => {
+  syncURL();
+  navigator.clipboard.writeText(window.location.href);
+  const btn = document.getElementById('btn-share');
+  btn.textContent = '✅ Copied';
+  setTimeout(() => (btn.textContent = '🔗 Share'), 2000);
+});
+
+const params = new URLSearchParams(window.location.search);
+const startSeed = params.get('seed') || 'BloxdElite2026';
+camX = parseInt(params.get('x'), 10) || 0;
+camZ = parseInt(params.get('z'), 10) || 0;
+document.getElementById('seed-input').value = startSeed;
+loadSeed(startSeed);
+resizeCanvas();
