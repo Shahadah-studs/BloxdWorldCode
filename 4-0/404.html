@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 - Page Not Found | BloxdWorldCode 4.0V</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <style>
+    :root {
+      --bg-base: #121814;
+      --bg-gradient-top: #18221b;
+      --surface-card: #1b241e;
+      --surface-elevated: #232f27;
+      --border-soft: #314237;
+      --accent-sage: #5c946e;
+      --accent-sage-hover: #6da880;
+      --accent-navy: #2b4466;
+      --accent-navy-hover: #35547d;
+      --text-primary: #e6ede6;
+      --text-secondary: #a8b8ab;
+      --text-muted: #7c8f80;
+      --badge-bg: #263d2d;
+      --badge-text: #9cd1ad;
+      --danger-soft: #9e4747;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: radial-gradient(circle at top, var(--bg-gradient-top) 0%, var(--bg-base) 75%);
+      color: var(--text-primary);
+      font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header & Dropdown Menu */
+    .bwc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.25rem 1.75rem;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      z-index: 20;
+    }
+
+    .bwc-menu-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    .bwc-menu-btn {
+      background-color: var(--accent-navy);
+      color: var(--text-primary);
+      border: 1px solid #456591;
+      border-radius: 10px;
+      padding: 0.6rem 1.15rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background-color 0.2s ease;
+    }
+
+    .bwc-menu-btn:hover {
+      background-color: var(--accent-navy-hover);
+    }
+
+    .bwc-arrow {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      transition: transform 0.2s ease;
+    }
+
+    .bwc-menu-container.open .bwc-arrow {
+      transform: rotate(180deg);
+    }
+
+    .bwc-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 245px;
+      background-color: var(--surface-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 0.5rem;
+      flex-direction: column;
+      gap: 0.2rem;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      z-index: 30;
+    }
+
+    .bwc-menu-container:hover .bwc-dropdown,
+    .bwc-menu-container.open .bwc-dropdown {
+      display: flex;
+    }
+
+    .bwc-dropdown-link {
+      color: var(--text-primary);
+      text-decoration: none;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .bwc-dropdown-link:hover {
+      background-color: rgba(92, 148, 110, 0.18);
+      color: #ffffff;
+    }
+
+    .bwc-home-pill {
+      background-color: var(--surface-card);
+      color: var(--badge-text);
+      text-decoration: none;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bwc-home-pill:hover {
+      background-color: var(--surface-elevated);
+      border-color: var(--accent-sage);
+    }
+
+    /* Main 404 Card */
+    .bwc-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .bwc-error-card {
+      width: 100%;
+      max-width: 520px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 2.75rem 2rem;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .bwc-logo-img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      background-color: var(--surface-elevated);
+      padding: 6px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .bwc-error-badge {
+      background-color: rgba(158, 71, 71, 0.2);
+      color: #e39d9d;
+      border: 1px solid rgba(158, 71, 71, 0.45);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .bwc-error-code {
+      font-size: clamp(3.5rem, 9vw, 5rem);
+      font-weight: 900;
+      line-height: 1;
+      color: var(--accent-sage);
+      letter-spacing: -0.03em;
+    }
+
+    .bwc-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .bwc-subtitle {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      max-width: 380px;
+    }
+
+    .bwc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.85rem;
+      margin-top: 0.5rem;
+      width: 100%;
+    }
+
+    .bwc-btn-primary {
+      background-color: var(--accent-sage);
+      color: #0e1610;
+      text-decoration: none;
+      font-size: 0.98rem;
+      font-weight: 800;
+      padding: 0.8rem 1.75rem;
+      border-radius: 12px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .bwc-btn-primary:hover {
+      background-color: var(--accent-sage-hover);
+      transform: translateY(-2px);
+    }
+
+    .bwc-btn-secondary {
+      background-color: var(--surface-elevated);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 0.8rem 1.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bwc-btn-secondary:hover {
+      background-color: #2b3830;
+      border-color: var(--accent-sage);
+    }
+
+    /* Footer */
+    .bwc-footer {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(49, 66, 55, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="bwc-header">
+    <div class="bwc-menu-container" id="menuContainer">
+      <button type="button" class="bwc-menu-btn" id="menuBtn">
+        MENU <span class="bwc-arrow">▼</span>
+      </button>
+
+      <nav class="bwc-dropdown" aria-label="Main Navigation">
+        <a href="https://bloxd.io" target="_blank" rel="noopener noreferrer" class="bwc-dropdown-link">Play Bloxd.io</a>
+        <a href="api.html" class="bwc-dropdown-link">Bloxd.io API's</a>
+        <a href="commands.html" class="bwc-dropdown-link">Commands</a>
+        <a href="chatbot.html" class="bwc-dropdown-link">AI chatbot</a>
+        <a href="chat.html" class="bwc-dropdown-link">CHAT</a>
+        <a href="workshop.html" class="bwc-dropdown-link">WorkShop</a>
+        <a href="code.html" class="bwc-dropdown-link">World Code</a>
+        <a href="picture-maker.html" class="bwc-dropdown-link">Picture maker</a>
+        <a href="policy.html" class="bwc-dropdown-link">Privacy and Policy</a>
+        <a href="blog.html" class="bwc-dropdown-link">Blog / Announcements</a>
+      </nav>
+    </div>
+
+    <a href="Index.html" class="bwc-home-pill">Back to Home</a>
+  </header>
+
+  <!-- Main 404 Card -->
+  <main class="bwc-main">
+    <div class="bwc-error-card">
+      <img src="/favicon.png" alt="BloxdWorldCode Logo" class="bwc-logo-img" />
+
+      <span class="bwc-error-badge">CHUNK NOT LOADED</span>
+      <div class="bwc-error-code">404</div>
+      <h1 class="bwc-title">Page Not Found</h1>
+
+      <p class="bwc-subtitle">
+        Looks like this block hasn't been placed yet or the page moved during the BWC 4.0V update.
+      </p>
+
+      <div class="bwc-actions">
+        <a href="Index.html" class="bwc-btn-primary">Return Home</a>
+        <a href="main.html" class="bwc-btn-secondary">Explore Main Hub</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bwc-footer">
+    <p>Shahadah Studios Elite -DO NOT USE THE WEB TITLE WITHOUT LICENSE-</p>
+  </footer>
+
+  <script>
+    const menuContainer = document.getElementById("menuContainer");
+    const menuBtn = document.getElementById("menuBtn");
+
+    menuBtn.addEventListener("click", () => {
+      menuContainer.classList.toggle("open");
+    });
+  </script>
+</body>
+</html>
