@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0",
+  "instructions": "Add verified in-game (X, Y, Z) pins for any seed in seeds.json so SeedLooker displays exact markers on the map.",
+  "worlds": {
+    "BloxdElite2026": {
+      "calibratedOffset": { "x": 0, "z": 0 },
+      "pins": [
+        {
+          "name": "World Spawn",
+          "type": "spawn",
+          "x": 0,
+          "y": 64,
+          "z": 0,
+          "notes": "Safe flat spawn next to river border",
+          "contributor": "ShahadahStudios"
+        },
+        {
+          "name": "Deep Diamond Cavern",
+          "type": "ore",
+          "x": 148,
+          "y": 11,
+          "z": -210,
+          "notes": "Exposed diamond vein at Y=11 near underground lava",
+          "contributor": "ShahadahStudios"
+        },
+        {
+          "name": "Red Mesa Plateau",
+          "type": "biome",
+          "x": -320,
+          "y": 74,
+          "z": 195,
+          "notes": "Large terracotta & gold biome",
+          "contributor": "CinderHex_YT"
+        }
+      ]
+    },
+    "774920183": {
+      "calibratedOffset": { "x": 0, "z": 0 },
+      "pins": [
+        {
+          "name": "Highland Spawn",
+          "type": "spawn",
+          "x": 12,
+          "y": 71,
+          "z": -18,
+          "notes": "Overlooks frozen valley",
+          "contributor": "CinderHex_YT"
+        },
+        {
+          "name": "Underground Dungeon Chest",
+          "type": "structure",
+          "x": 265,
+          "y": 24,
+          "z": 110,
+          "notes": "Mossy stone room with loot chest",
+          "contributor": "CinderHex_YT"
+        }
+      ]
+    },
+    "409182736": {
+      "calibratedOffset": { "x": 0, "z": 0 },
+      "pins": [
+        {
+          "name": "Forest Clearing Spawn",
+          "type": "spawn",
+          "x": -24,
+          "y": 54,
+          "z": 40,
+          "notes": "Abundant wood and surface coal",
+          "contributor": "BWC_Community"
+        }
+      ]
+    }
+  }
+}
