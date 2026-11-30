@@ -3,99 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SeedLooker | BloxdWorldCode</title>
+  <title>SeedLooker — World Explorer | BloxdWorldCode</title>
   <link rel="icon" href="../favicon.png" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #0d1117; color: #e6edf3; overflow: hidden; display: flex; height: 100vh; }
-
-    #sidebar {
-      width: 350px;
-      background: #161b22;
-      border-right: 1px solid #30363d;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-      z-index: 10;
-      box-shadow: 4px 0 15px rgba(0,0,0,0.5);
-      overflow-y: auto;
-    }
-
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      color: #58a6ff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: #0d1117;
-      border: 1px solid #30363d;
-      width: fit-content;
-      transition: 0.2s;
-    }
-    .back-btn:hover { background: #21262d; border-color: #58a6ff; }
-
-    .brand { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #30363d; padding-bottom: 12px; }
-    .brand img { width: 28px; height: 28px; border-radius: 6px; }
-    .brand h1 { font-size: 1.2rem; color: #ffffff; }
-    .badge { background: #238636; color: #fff; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
-
-    .control-group { display: flex; flex-direction: column; gap: 6px; }
-    label { font-size: 0.85rem; color: #8b949e; font-weight: 600; }
-    input, select, button {
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid #30363d;
-      background: #0d1117;
-      color: #fff;
-      font-size: 0.92rem;
-    }
-    input:focus, select:focus { outline: none; border-color: #58a6ff; }
-
-    .btn-row { display: flex; gap: 8px; }
-    button { cursor: pointer; font-weight: 600; transition: 0.2s; flex: 1; }
-    .btn-primary { background: #1f6feb; border-color: #1f6feb; }
-    .btn-primary:hover { background: #388bfd; }
-    .btn-secondary { background: #21262d; }
-    .btn-secondary:hover { background: #30363d; }
-
-    #stats-box {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 0.85rem;
-      line-height: 1.65;
-    }
-    .highlight { color: #3fb950; font-weight: bold; }
-
-    .footer-note {
-      margin-top: auto;
-      font-size: 0.75rem;
-      color: #8b949e;
-      text-align: center;
-      border-top: 1px solid #30363d;
-      padding-top: 10px;
-    }
-
-    #canvas-container { flex: 1; position: relative; min-width: 0; min-height: 100vh; }
-    #overlay-hint {
-      position: absolute; bottom: 16px; right: 16px;
-      background: rgba(22, 27, 34, 0.85); padding: 8px 14px;
-      border-radius: 6px; font-size: 0.8rem; color: #8b949e;
-      border: 1px solid #30363d; pointer-events: none;
-    }
-  </style>
-
+  <link rel="stylesheet" href="./style.css" />
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        "three": "https://jsdelivr.net",
+        "three/addons/": "https://jsdelivr.net"
       }
     }
   </script>
@@ -103,52 +18,102 @@
 <body>
 
   <aside id="sidebar">
-    <a href="/" id="back-link" class="back-btn">← Back to BloxdWorldCode</a>
+    <div class="top-nav">
+      <a href="/" id="back-link" class="back-btn">← Back to BWC</a>
+      <button class="btn-secondary small-btn" id="btn-share">🔗 Share</button>
+    </div>
 
     <div class="brand">
-      <img src="../favicon.png" alt="BWC Logo" onerror="this.style.display='none'" />
+      <img src="../favicon.png" alt="BWC" onerror="this.style.display='none'" />
       <h1>SeedLooker</h1>
-      <span class="badge">3D</span>
+      <span class="badge">EXPLORER</span>
     </div>
 
     <div class="control-group">
-      <label for="seed-input">World Seed (Text or Number)</label>
+      <label for="seed-input">World Seed</label>
       <input type="text" id="seed-input" value="BloxdElite2026" placeholder="Enter seed..." />
       <div class="btn-row">
-        <button class="btn-primary" id="btn-generate">Render Seed</button>
+        <button class="btn-primary" id="btn-load">Load Seed</button>
         <button class="btn-secondary" id="btn-random">🎲 Random</button>
       </div>
     </div>
 
     <div class="control-group">
-      <label for="biome-filter">Hunt Spawn Biome:</label>
-      <select id="biome-filter">
-        <option value="ANY">Any Spawn Biome</option>
-        <option value="Plains">Lush Plains</option>
-        <option value="Desert">Sandstone Desert</option>
-        <option value="Snow">Snowy Peaks</option>
-        <option value="Forest">Dense Forest</option>
+      <label for="view-mode">Map Layer Mode</label>
+      <select id="view-mode">
+        <option value="surface">🌍 Surface Biomes & Elevation</option>
+        <option value="slice">⛏️ Underground Y-Slice (Caves & Ores)</option>
       </select>
-      <button class="btn-secondary" id="btn-search">🔍 Find Matching Seed</button>
     </div>
 
-    <div id="stats-box">
-      <div><strong>Active Seed:</strong> <span id="stat-seed" class="highlight">-</span></div>
-      <div><strong>Spawn Biome:</strong> <span id="stat-biome" class="highlight">-</span></div>
-      <div><strong>Spawn Coords:</strong> <span id="stat-coords">0, 10, 0</span></div>
-      <div><strong>Nearest Landmark:</strong> <span id="stat-struct">-</span></div>
+    <div class="control-group disabled-group" id="y-slider-group">
+      <label for="y-level">
+        <span>Slice Depth (Y-Level)</span>
+        <span id="y-val" class="val-blue">Y = 16</span>
+      </label>
+      <input type="range" id="y-level" min="1" max="80" value="16" />
     </div>
 
-    <button class="btn-primary" id="btn-copy">📋 Copy Bloxd World Code</button>
+    <div class="control-group">
+      <label for="scan-target">Radius Feature Scanner (2,500m)</label>
+      <div class="btn-row">
+        <select id="scan-target">
+          <option value="Mesa / Badlands">Mesa / Badlands</option>
+          <option value="Snow Peaks">Snow Peaks</option>
+          <option value="Dense Forest">Dense Forest</option>
+          <option value="Desert">Desert</option>
+          <option value="Diamond / Rare Ore">Diamond / Rare Ore (Y=12)</option>
+          <option value="Lava Pool">Underground Lava Pool (Y=8)</option>
+        </select>
+        <button class="btn-secondary" id="btn-scan" style="flex: 0.55;">🔍 Scan</button>
+      </div>
+      <div id="scan-results" class="scan-list"></div>
+    </div>
+
+    <div class="control-group">
+      <label>Jump to Coordinates (X, Z)</label>
+      <div class="btn-row">
+        <input type="number" id="jump-x" value="0" placeholder="X" />
+        <input type="number" id="jump-z" value="0" placeholder="Z" />
+        <button class="btn-secondary" id="btn-jump" style="flex: 0.6;">Go</button>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div><strong>Cursor Coords:</strong> <span id="hud-coords" class="val-green">0, 64, 0</span></div>
+      <div><strong>Chunk:</strong> <span id="hud-chunk">0, 0</span></div>
+      <div><strong>Detected:</strong> <span id="hud-biome" class="val-blue">Plains</span></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btn-copy-tp">📋 Copy TP Code</button>
+      <button class="btn-accent" id="btn-open-3d">🧊 Inspect 3D</button>
+    </div>
 
     <div class="footer-note">
       BloxdWorldCode • Shahadah Studios Elite
     </div>
   </aside>
 
-  <main id="canvas-container">
-    <div id="overlay-hint">Left-Click: Rotate | Right-Click: Pan | Scroll: Zoom</div>
+  <main id="map-wrapper">
+    <div id="hud-top">
+      <span><strong>Seed:</strong> <span id="top-seed" class="val-green">BloxdElite2026</span></span>
+      <span><strong>Center:</strong> <span id="top-center">0, 0</span></span>
+      <span><strong>Zoom:</strong> <span id="top-zoom">4.0x</span></span>
+    </div>
+    <canvas id="world-canvas"></canvas>
+    <div id="hud-bottom">Drag: Pan | Scroll: Zoom | Click: Lock Pin | Double-Click: Open 3D View</div>
   </main>
+
+  <!-- 3D Chunk Inspector Overlay -->
+  <div id="modal-3d" class="hidden">
+    <div id="modal-3d-header">
+      <span id="modal-3d-title">3D Chunk Inspector (48×48 Area)</span>
+      <button id="btn-close-3d" class="btn-secondary small-btn">✕ Close 3D</button>
+    </div>
+    <div id="three-container"></div>
+    <div id="modal-3d-hint">Left-Click: Rotate | Right-Click: Pan | Scroll: Zoom</div>
+  </div>
 
   <script>
     if (window.location.hostname.endsWith('github.io')) {
@@ -158,277 +123,6 @@
       }
     }
   </script>
-
-  <script type="module">
-    import * as THREE from 'three';
-    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
-    function hashSeed(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return h >>> 0;
-    }
-
-    function mulberry32(a) {
-      return function () {
-        let t = (a += 0x6d2b79f5);
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function createNoise2D(seedInt) {
-      const rand = mulberry32(seedInt);
-      const perm = new Uint8Array(512);
-      for (let i = 0; i < 256; i++) perm[i] = i;
-      for (let i = 255; i > 0; i--) {
-        const j = Math.floor(rand() * (i + 1));
-        [perm[i], perm[j]] = [perm[j], perm[i]];
-      }
-      for (let i = 0; i < 256; i++) perm[i + 256] = perm[i];
-
-      const fade = (t) => t * t * t * (t * (t * 6 - 15) + 10);
-      const lerp = (a, b, t) => a + t * (b - a);
-      const grad = (hash, x, y) => (hash & 1 ? -x : x) + (hash & 2 ? -y : y);
-
-      return function (x, y) {
-        const X = Math.floor(x) & 255;
-        const Y = Math.floor(y) & 255;
-        x -= Math.floor(x);
-        y -= Math.floor(y);
-        const u = fade(x);
-        const v = fade(y);
-        const aa = perm[perm[X] + Y];
-        const ab = perm[perm[X] + Y + 1];
-        const ba = perm[perm[X + 1] + Y];
-        const bb = perm[perm[X + 1] + Y + 1];
-
-        return lerp(
-          lerp(grad(aa, x, y), grad(ba, x - 1, y), u),
-          lerp(grad(ab, x, y - 1), grad(bb, x - 1, y - 1), u),
-          v
-        );
-      };
-    }
-
-    const container = document.getElementById('canvas-container');
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0d1117);
-    scene.fog = new THREE.FogExp2(0x0d1117, 0.015);
-
-    const width = container.clientWidth || (window.innerWidth - 350);
-    const height = container.clientHeight || window.innerHeight;
-
-    const camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 500);
-    camera.position.set(38, 34, 38);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(window.devicePixelRatio);
-    container.appendChild(renderer.domElement);
-
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.target.set(0, 6, 0);
-
-    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    dirLight.position.set(30, 50, 20);
-    scene.add(dirLight);
-
-    const BLOCK_COLORS = {
-      water: 0x2b7fff,
-      sand: 0xe3d598,
-      grass: 0x4caf50,
-      forestGrass: 0x2e7d32,
-      dirt: 0x795548,
-      stone: 0x808080,
-      snow: 0xf0f4f8,
-      wood: 0x5d4037,
-      leaves: 0x388e3c,
-      spawnMarker: 0xff3b30,
-    };
-
-    const terrainGroup = new THREE.Group();
-    scene.add(terrainGroup);
-
-    function analyzeSeed(seedStr) {
-      const seedInt = hashSeed(seedStr);
-      const heightNoise = createNoise2D(seedInt);
-      const tempNoise = createNoise2D(seedInt + 9999);
-      const rand = mulberry32(seedInt);
-
-      const tempVal = tempNoise(0.1, 0.1);
-      let spawnBiome = 'Plains';
-      if (tempVal < -0.18) spawnBiome = 'Snow';
-      else if (tempVal > 0.22) spawnBiome = 'Desert';
-      else if (tempVal > 0.02) spawnBiome = 'Forest';
-
-      const structures = [
-        'Ruined Portal',
-        'Desert Temple',
-        'Watchtower',
-        'Village Outpost',
-        'Crystal Cave',
-      ];
-      const nearestStruct = structures[Math.floor(rand() * structures.length)];
-      const structDist = Math.floor(45 + rand() * 140);
-
-      return { seedInt, heightNoise, tempNoise, rand, spawnBiome, nearestStruct, structDist };
-    }
-
-    function buildWorld(seedStr) {
-      while (terrainGroup.children.length > 0) {
-        const obj = terrainGroup.children[0];
-        if (obj.geometry) obj.geometry.dispose();
-        if (obj.material) obj.material.dispose();
-        terrainGroup.remove(obj);
-      }
-
-      const data = analyzeSeed(seedStr);
-      const SIZE = 44;
-      const HALF = SIZE / 2;
-      const WATER_LEVEL = 4;
-
-      const blocksByType = {
-        water: [], sand: [], grass: [], forestGrass: [],
-        dirt: [], stone: [], snow: [], wood: [], leaves: [], spawnMarker: []
-      };
-
-      let spawnY = 8;
-
-      for (let x = -HALF; x < HALF; x++) {
-        for (let z = -HALF; z < HALF; z++) {
-          const nx = x * 0.055;
-          const nz = z * 0.055;
-
-          const elevation = data.heightNoise(nx, nz) * 8 + data.heightNoise(nx * 2.2, nz * 2.2) * 3;
-          const h = Math.max(1, Math.floor(elevation + 7));
-          const temp = data.tempNoise(nx * 0.6, nz * 0.6);
-
-          if (x === 0 && z === 0) spawnY = Math.max(h, WATER_LEVEL) + 1;
-
-          for (let y = 0; y <= Math.max(h, WATER_LEVEL); y++) {
-            if (y <= h) {
-              let type = 'stone';
-              if (y === h) {
-                if (y <= WATER_LEVEL + 1) type = 'sand';
-                else if (y >= 12 || temp < -0.18) type = 'snow';
-                else if (temp > 0.22) type = 'sand';
-                else if (temp > 0.02) type = 'forestGrass';
-                else type = 'grass';
-              } else if (y >= h - 2) {
-                type = temp > 0.22 ? 'sand' : 'dirt';
-              }
-              blocksByType[type].push({ x, y, z });
-            } else if (y <= WATER_LEVEL) {
-              blocksByType.water.push({ x, y, z });
-            }
-          }
-
-          if (h > WATER_LEVEL + 1 && h < 12 && temp >= -0.18 && temp <= 0.22) {
-            const treeChance = temp > 0.02 ? 0.06 : 0.015;
-            if (data.rand() < treeChance && (x !== 0 || z !== 0)) {
-              for (let ty = 1; ty <= 3; ty++) blocksByType.wood.push({ x, y: h + ty, z });
-              for (let lx = -1; lx <= 1; lx++) {
-                for (let lz = -1; lz <= 1; lz++) {
-                  blocksByType.leaves.push({ x: x + lx, y: h + 4, z: z + lz });
-                }
-              }
-              blocksByType.leaves.push({ x, y: h + 5, z });
-            }
-          }
-        }
-      }
-
-      blocksByType.spawnMarker.push({ x: 0, y: spawnY, z: 0 });
-      blocksByType.spawnMarker.push({ x: 0, y: spawnY + 1, z: 0 });
-
-      const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-      const dummy = new THREE.Object3D();
-
-      Object.entries(blocksByType).forEach(([type, coords]) => {
-        if (coords.length === 0) return;
-        const mat = new THREE.MeshLambertMaterial({
-          color: BLOCK_COLORS[type],
-          transparent: type === 'water',
-          opacity: type === 'water' ? 0.78 : 1.0,
-        });
-        const instMesh = new THREE.InstancedMesh(boxGeo, mat, coords.length);
-        coords.forEach((pos, idx) => {
-          dummy.position.set(pos.x, pos.y, pos.z);
-          dummy.updateMatrix();
-          instMesh.setMatrixAt(idx, dummy.matrix);
-        });
-        instMesh.instanceMatrix.needsUpdate = true;
-        terrainGroup.add(instMesh);
-      });
-
-      document.getElementById('stat-seed').textContent = seedStr;
-      document.getElementById('stat-biome').textContent = data.spawnBiome;
-      document.getElementById('stat-coords').textContent = `0, ${spawnY}, 0`;
-      document.getElementById('stat-struct').textContent = `${data.nearestStruct} (~${data.structDist}m)`;
-    }
-
-    const seedInput = document.getElementById('seed-input');
-
-    document.getElementById('btn-generate').addEventListener('click', () => {
-      buildWorld(seedInput.value.trim() || 'BloxdWorldCode');
-    });
-
-    document.getElementById('btn-random').addEventListener('click', () => {
-      const randomSeed = 'BWC-' + Math.floor(100000 + Math.random() * 900000);
-      seedInput.value = randomSeed;
-      buildWorld(randomSeed);
-    });
-
-    document.getElementById('btn-search').addEventListener('click', () => {
-      const targetBiome = document.getElementById('biome-filter').value;
-      if (targetBiome === 'ANY') {
-        document.getElementById('btn-random').click();
-        return;
-      }
-      for (let i = 0; i < 500; i++) {
-        const candidate = 'BWC-' + Math.floor(100000 + Math.random() * 900000);
-        if (analyzeSeed(candidate).spawnBiome === targetBiome) {
-          seedInput.value = candidate;
-          buildWorld(candidate);
-          return;
-        }
-      }
-      alert('No matching seed found in 500 tries. Try again!');
-    });
-
-    document.getElementById('btn-copy').addEventListener('click', () => {
-      const seed = document.getElementById('stat-seed').textContent || '';
-      const coords = document.getElementById('stat-coords').textContent || '';
-      const snippet = `// BloxdWorldCode SeedLooker: ${seed}\napi.setPosition(myId, [${coords}]);`;
-      navigator.clipboard.writeText(snippet);
-      const btn = document.getElementById('btn-copy');
-      btn.textContent = '✅ Copied World Code!';
-      setTimeout(() => btn.textContent = '📋 Copy Bloxd World Code', 2000);
-    });
-
-    window.addEventListener('resize', () => {
-      const w = container.clientWidth || (window.innerWidth - 350);
-      const h = container.clientHeight || window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    });
-
-    buildWorld(seedInput.value);
-
-    function animate() {
-      requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    }
-    animate();
-  </script>
+  <script type="module" src="./renderer2d.js"></script>
 </body>
 </html>
