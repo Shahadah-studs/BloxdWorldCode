@@ -106,14 +106,15 @@
     <div id="modal-3d-hint">Left-Click: Rotate | Right-Click: Pan | Scroll: Zoom</div>
   </div>
 
-  <script>
-    if (window.location.hostname.endsWith('github.io')) {
-      const repoName = window.location.pathname.split('/');
-      if (repoName && repoName.toLowerCase() !== 'seedlooker') {
-        document.getElementById('back-link').setAttribute('href', '/' + repoName + '/');
-      }
-    }
+    <script>
+    window.addEventListener('error', (e) => {
+      const box = document.createElement('div');
+      box.style.cssText = 'position:fixed;bottom:50px;left:370px;background:#b91c1c;color:#fff;padding:10px 14px;border-radius:8px;z-index:9999;font-family:monospace;font-size:13px;';
+      box.textContent = 'SeedLooker Error: ' + e.message + ' (' + e.filename + ':' + e.lineno + ')';
+      document.body.appendChild(box);
+    });
   </script>
+
   <script type="module" src="./renderer2d.js"></script>
 </body>
 </html>
