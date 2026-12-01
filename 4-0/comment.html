@@ -1,632 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BloxdWorldCode AI | BloxdWorldCode 4.0V</title>
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <style>
-    :root {
-      --bg-base: #121814;
-      --bg-gradient-top: #18221b;
-      --surface-card: #1b241e;
-      --surface-elevated: #232f27;
-      --surface-code: #0f1511;
-      --border-soft: #314237;
-      --accent-sage: #5c946e;
-      --accent-sage-hover: #6da880;
-      --accent-navy: #2b4466;
-      --accent-navy-hover: #35547d;
-      --text-primary: #e6ede6;
-      --text-secondary: #a8b8ab;
-      --text-muted: #7c8f80;
-      --badge-bg: #263d2d;
-      --badge-text: #9cd1ad;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: radial-gradient(circle at top, var(--bg-gradient-top) 0%, var(--bg-base) 75%);
-      color: var(--text-primary);
-      font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-    }
-    .bwc-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.15rem 1.75rem;
-      max-width: 980px;
-      width: 100%;
-      margin: 0 auto;
-      z-index: 20;
-    }
-    .bwc-header-left { display: flex; align-items: center; gap: 1rem; }
-    .bwc-menu-container { position: relative; display: inline-block; }
-    .bwc-menu-btn {
-      background-color: var(--accent-navy);
-      color: var(--text-primary);
-      border: 1px solid #456591;
-      border-radius: 10px;
-      padding: 0.6rem 1.15rem;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: background-color 0.2s ease;
-    }
-    .bwc-menu-btn:hover { background-color: var(--accent-navy-hover); }
-    .bwc-arrow { font-size: 0.7rem; color: var(--text-secondary); transition: transform 0.2s ease; }
-    .bwc-menu-container.open .bwc-arrow { transform: rotate(180deg); }
-    .bwc-dropdown {
-      display: none;
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      width: 245px;
-      background-color: var(--surface-elevated);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 0.5rem;
-      flex-direction: column;
-      gap: 0.2rem;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-      z-index: 30;
-    }
-    .bwc-menu-container:hover .bwc-dropdown,
-    .bwc-menu-container.open .bwc-dropdown { display: flex; }
-    .bwc-dropdown-link {
-      color: var(--text-primary);
-      text-decoration: none;
-      padding: 0.55rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 500;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-    .bwc-dropdown-link:hover,
-    .bwc-dropdown-link.active { background-color: rgba(92, 148, 110, 0.22); color: #ffffff; }
-    .bwc-brand {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      text-decoration: none;
-      color: var(--text-primary);
-      font-weight: 700;
-      font-size: 1rem;
-    }
-    .bwc-brand-logo {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      border-radius: 8px;
-      border: 1px solid var(--border-soft);
-      background-color: var(--surface-elevated);
-      padding: 2px;
-    }
-    .bwc-clear-btn {
-      background-color: var(--surface-card);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 0.55rem 0.95rem;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-    .bwc-clear-btn:hover { background-color: var(--surface-elevated); color: var(--text-primary); border-color: var(--accent-sage); }
-    .bwc-chat-shell {
-      max-width: 980px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0.5rem 1.75rem 1.5rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-    }
-    .bwc-ai-banner {
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 1.15rem 1.4rem;
-    }
-    .bwc-ai-identity { display: flex; align-items: center; gap: 1rem; }
-    .bwc-ai-avatar {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      border-radius: 12px;
-      border: 1px solid var(--border-soft);
-      background-color: var(--surface-elevated);
-      padding: 4px;
-    }
-    .bwc-ai-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.2rem; }
-    .bwc-ai-title-row h1 { font-size: 1.25rem; font-weight: 800; }
-    .bwc-status-pill {
-      background-color: var(--badge-bg);
-      color: var(--badge-text);
-      border: 1px solid rgba(156, 209, 173, 0.25);
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 0.15rem 0.55rem;
-      border-radius: 999px;
-      letter-spacing: 0.05em;
-    }
-    .bwc-ai-identity p { font-size: 0.88rem; color: var(--text-secondary); }
-    .bwc-suggestions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
-    .bwc-chip {
-      background-color: var(--surface-card);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-soft);
-      border-radius: 999px;
-      padding: 0.4rem 0.9rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-    }
-    .bwc-chip:hover { background-color: var(--surface-elevated); color: var(--badge-text); border-color: var(--accent-sage); }
-    .bwc-messages {
-      flex: 1;
-      min-height: 360px;
-      max-height: 56vh;
-      overflow-y: auto;
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 18px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-    .bwc-msg { display: flex; flex-direction: column; max-width: 82%; gap: 0.3rem; }
-    .bwc-msg.user { align-self: flex-end; align-items: flex-end; }
-    .bwc-msg.ai { align-self: flex-start; align-items: flex-start; }
-    .bwc-msg-sender { font-size: 0.74rem; font-weight: 700; color: var(--text-muted); padding: 0 0.25rem; }
-    .bwc-bubble { padding: 0.85rem 1.05rem; border-radius: 14px; font-size: 0.93rem; width: 100%; }
-    .bwc-msg.user .bwc-bubble { background-color: var(--accent-navy); color: var(--text-primary); border: 1px solid #456591; border-bottom-right-radius: 4px; }
-    .bwc-msg.ai .bwc-bubble { background-color: var(--surface-elevated); color: var(--text-primary); border: 1px solid var(--border-soft); border-bottom-left-radius: 4px; }
-    .bwc-code-wrap { margin-top: 0.65rem; background-color: var(--surface-code); border: 1px solid #26352b; border-radius: 10px; overflow: hidden; }
-    .bwc-code-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.4rem 0.75rem;
-      background-color: rgba(255, 255, 255, 0.03);
-      border-bottom: 1px solid #26352b;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-    .bwc-copy-code {
-      background-color: var(--surface-elevated);
-      color: var(--badge-text);
-      border: 1px solid var(--border-soft);
-      border-radius: 6px;
-      padding: 0.2rem 0.6rem;
-      font-size: 0.74rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .bwc-copy-code:hover { background-color: var(--accent-sage); color: #0e1610; }
-    .bwc-code-wrap pre { padding: 0.75rem; overflow-x: auto; }
-    .bwc-code-wrap code { font-family: "JetBrains Mono", "Fira Code", Consolas, monospace; font-size: 0.82rem; color: #cbe0cf; line-height: 1.45; }
-    .bwc-typing { font-style: italic; color: var(--text-muted); font-size: 0.86rem; }
-    .bwc-input-bar { display: flex; gap: 0.65rem; }
-    .bwc-input {
-      flex: 1;
-      background-color: var(--surface-card);
-      color: var(--text-primary);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 0.85rem 1.1rem;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-    .bwc-input::placeholder { color: var(--text-muted); }
-    .bwc-input:focus { border-color: var(--accent-sage); }
-    .bwc-send-btn {
-      background-color: var(--accent-sage);
-      color: #0e1610;
-      border: none;
-      border-radius: 12px;
-      padding: 0.85rem 1.65rem;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: background-color 0.2s ease;
-    }
-    .bwc-send-btn:hover { background-color: var(--accent-sage-hover); }
-    .bwc-footer {
-      text-align: center;
-      padding: 1.1rem 1rem;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      border-top: 1px solid rgba(49, 66, 55, 0.5);
-    }
-    @media (max-width: 600px) {
-      .bwc-brand span { display: none; }
-      .bwc-msg { max-width: 94%; }
-    }
-  </style>
-</head>
-<body>
-  <header class="bwc-header">
-    <div class="bwc-header-left">
-      <div class="bwc-menu-container" id="menuContainer">
-        <button type="button" class="bwc-menu-btn" id="menuBtn">
-          MENU <span class="bwc-arrow">▼</span>
-        </button>
-        <nav class="bwc-dropdown" aria-label="Main Navigation">
-          <a href="https://bloxd.io" target="_blank" rel="noopener noreferrer" class="bwc-dropdown-link">Play Bloxd.io</a>
-          <a href="/api.html" class="bwc-dropdown-link">Bloxd.io API's</a>
-          <a href="/commands.html" class="bwc-dropdown-link">Commands</a>
-          <a href="/comment.html" class="bwc-dropdown-link active">AI chatbot</a>
-          <a href="/chat.html" class="bwc-dropdown-link">CHAT</a>
-          <a href="/workshop.html" class="bwc-dropdown-link">WorkShop</a>
-          <a href="/code.html" class="bwc-dropdown-link">World Code</a>
-          <a href="/picture-maker.html" class="bwc-dropdown-link">Picture maker</a>
-          <a href="/policy.html" class="bwc-dropdown-link">Privacy and Policy</a>
-          <a href="/blog.html" class="bwc-dropdown-link">Blog / Announcements</a>
-        </nav>
-      </div>
-      <a href="/Index.html" class="bwc-brand">
-        <img src="/favicon.png" alt="BWC Logo" class="bwc-brand-logo" />
-        <span>BloxdWorldCode 4.0V</span>
-      </a>
-    </div>
-    <button type="button" class="bwc-clear-btn" id="clearChatBtn">Clear Chat</button>
-  </header>
-  <main class="bwc-chat-shell">
-    <section class="bwc-ai-banner">
-      <div class="bwc-ai-identity">
-        <img src="/favicon.png" alt="BloxdWorldCode AI" class="bwc-ai-avatar" />
-        <div>
-          <div class="bwc-ai-title-row">
-            <h1>BloxdWorldCode AI</h1>
-            <span class="bwc-status-pill">ONLINE • 4.0V EMULATOR</span>
-          </div>
-          <p>Ask for World Code scripts, Code Block snippets, chat commands, or Bloxd.io API help.</p>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>BloxdWorldCode - AI</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="google-site-verification" content="ON2-0a9uMld72pjnSeQmhBYf-Dv77KaRMOFGa6ACOQE" />
+        <link rel="icon" type="image/png" href="/favicon.png?v=5">
+        <link rel="preconnect" href="https://googleapis.com">
+        <link rel="preconnect" href="https://gstatic.com" crossorigin>
+        <link href="https://googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    </head>
+    <body>
+
+        <div class="bg-animation">
+            <div class="square"></div>
+            <div class="square"></div>
+            <div class="square"></div>
+            <div class="square"></div>
         </div>
-      </div>
-    </section>
-    <div class="bwc-suggestions" id="suggestionBar">
-      <button type="button" class="bwc-chip" data-prompt="Yo!">Yo!</button>
-      <button type="button" class="bwc-chip" data-prompt="Give me a teleport code">Teleport Script</button>
-      <button type="button" class="bwc-chip" data-prompt="How do I give an item?">Give Item</button>
-      <button type="button" class="bwc-chip" data-prompt="Make a custom !spawn chat command">!spawn Command</button>
-      <button type="button" class="bwc-chip" data-prompt="Reward coins on player kill">Kill Reward</button>
-      <button type="button" class="bwc-chip" data-prompt="Give speed effect">Speed Effect</button>
-    </div>
-    <section class="bwc-messages" id="chatMessages" aria-live="polite"></section>
-    <form class="bwc-input-bar" id="chatForm">
-      <input type="text" id="userInput" class="bwc-input" placeholder="Say Yo, ask for World Code, or type an API question..." autocomplete="off" required />
-      <button type="submit" class="bwc-send-btn">Send</button>
-    </form>
-  </main>
-  <footer class="bwc-footer">
-    <p>💬 Shahadah Studios Elite -DO NOT USE THE WEB TITLE WITHOUT LICENSE-</p>
-  </footer>
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const menuContainer = document.getElementById("menuContainer");
-      const menuBtn = document.getElementById("menuBtn");
-      const chatMessages = document.getElementById("chatMessages");
-      const chatForm = document.getElementById("chatForm");
-      const userInput = document.getElementById("userInput");
-      const clearChatBtn = document.getElementById("clearChatBtn");
-      const chips = document.querySelectorAll(".bwc-chip");
-      const lastReplyIndex = {};
 
-      if (menuBtn && menuContainer) {
-        menuBtn.addEventListener("click", () => {
-          menuContainer.classList.toggle("open");
-        });
-      }
+       <style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: radial-gradient(circle at top, #18221b 0%, #121814 75%); color: #e6ede6; min-height: 100vh; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; position: relative; padding: 36px 20px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .square { position: absolute; background: transparent; border-radius: 6px; animation: fall linear infinite; bottom: 100%; }
+  .square:nth-child(1) { left: 6%; width: 36px; height: 36px; border: 2px solid rgba(92, 148, 110, 0.24); animation-duration: 14s; }
+  .square:nth-child(2) { left: 20%; width: 20px; height: 20px; border: 2px solid rgba(110, 155, 194, 0.22); animation-duration: 10s; animation-delay: 2s; }
+  .square:nth-child(3) { left: 80%; width: 44px; height: 44px; border: 2px solid rgba(92, 148, 110, 0.22); animation-duration: 16s; animation-delay: 3s; }
+  .square:nth-child(4) { left: 92%; width: 24px; height: 24px; border: 2px solid rgba(110, 155, 194, 0.2); animation-duration: 12s; animation-delay: 0.5s; }
+  @keyframes fall { 0% { transform: translateY(-10%) rotate(0deg); opacity: 0; } 15%, 85% { opacity: 0.35; } 100% { transform: translateY(115vh) rotate(360deg); opacity: 0; } }
+  .nav-container { position: absolute; top: 24px; left: 24px; z-index: 20; }
+  .dropdown { position: relative; display: inline-block; padding-bottom: 14px; }
+  .dropbtn { background-color: #2b4466; color: #e6ede6; border: 1px solid #456591; border-radius: 10px; padding: 10px 18px; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: background-color 0.2s ease; }
+  .dropdown:hover .dropbtn { background-color: #35547d; }
+  .dropdown-content { display: none; position: absolute; top: 48px; left: 0; background-color: #232f27; min-width: 245px; border: 1px solid #314237; border-radius: 12px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); padding: 8px; z-index: 99999; }
+  .dropdown:hover .dropdown-content { display: block; animation: menuFade 0.18s ease-out; }
+  @keyframes menuFade { 0% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 1; transform: translateY(0); } }
+  .dropdown-content a { color: #e6ede6; padding: 9px 14px; text-decoration: none; display: block; font-size: 0.9rem; font-weight: 500; border-radius: 8px; transition: background-color 0.15s ease, color 0.15s ease; text-align: left; }
+  .dropdown-content a:hover { background-color: rgba(92, 148, 110, 0.22); color: #ffffff; }
+  .chat-viewport { width: 100%; max-width: 1050px; background-color: #1b241e; border: 1px solid #314237; border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); z-index: 2; margin-top: 64px; padding: 12px; position: relative; }
+  iframe { width: 100%; height: 100%; min-height: 700px; border: 1px solid #25332a; border-radius: 12px; display: block; background-color: #121814; }
+  @media (max-width: 600px) {
+    body { padding: 24px 12px; }
+    .nav-container { top: 16px; left: 16px; }
+    .chat-viewport { margin-top: 56px; padding: 8px; }
+    iframe { min-height: 580px; }
+  }
+</style>
 
-      const knowledgeBase = [
-        {
-          id: "greeting",
-          keywords: ["yo", "hi", "hello", "hey", "sup", "wassup", "howdy", "greetings"],
-          exactWord: true,
-          replies: [
-            { text: "Yo! Welcome to BloxdWorldCode AI. What kind of World Code or Bloxd.io command are we building today?" },
-            { text: "Hey there, builder! Ready to write some clean Bloxd.io scripts? Ask me about teleports, items, events, or custom chat commands!" },
-            { text: "Hello! BloxdWorldCode AI 4.0V is online and ready. Drop a keyword like 'teleport', 'give item', or 'onPlayerJoin' to get started." },
-            { text: "Wassup! Need a quick Code Block snippet or a full World Code script for your Bloxd lobby? Just tell me what you want!" }
-          ]
-        },
-        {
-          id: "thanks",
-          keywords: ["thanks", "thank you", "thx", "ty", "tysm", "appreciate"],
-          exactWord: false,
-          replies: [
-            { text: "You're very welcome! Let me know if you need another Bloxd.io script or command." },
-            { text: "No problem at all! Have fun building your world—ask anytime if you run into a bug." },
-            { text: "Anytime! Glad that helped. Want to add another feature to your world?" },
-            { text: "You got it! Good luck with your Bloxd.io lobby, and come back whenever you need more code." }
-          ]
-        },
-        {
-          id: "teleport",
-          keywords: ["teleport", "tp", "position", "setposition", "warp", "spawn"],
-          exactWord: false,
-          replies: [
-            {
-              text: "Here is a clean Code Block snippet to teleport the player who triggers it to X: 0, Y: 25, Z: 0:",
-              code: "api.setPosition(myId, 0, 25, 0);\napi.sendMessage(myId, \"Teleported!\", { color: \"#9cd1ad\" });"
-            },
-            {
-              text: "You can warp players anywhere using api.setPosition! Swap the numbers for your lobby coordinates:",
-              code: "const target = [10, 30, -15];\napi.setPosition(myId, target[0], target[1], target[2]);"
-            },
-            {
-              text: "Want to teleport everyone in the lobby at once? Loop through api.getPlayerIds() like this:",
-              code: "for (const id of api.getPlayerIds()) {\n  api.setPosition(id, 0, 25, 0);\n}"
-            }
-          ]
-        },
-        {
-          id: "giveitem",
-          keywords: ["give", "item", "sword", "diamond", "kit", "inventory", "weapon", "giveitem"],
-          exactWord: false,
-          replies: [
-            {
-              text: "Use api.giveItem to hand items directly to a player. You can even add a custom display name:",
-              code: "api.giveItem(myId, \"Diamond Sword\", 1, { customDisplayName: \"BWC Blade\" });"
-            },
-            {
-              text: "Here is a starter PvP kit script you can drop into a Code Block:",
-              code: "api.clearInventory(myId);\napi.giveItem(myId, \"Iron Sword\", 1);\napi.giveItem(myId, \"Apple\", 5);\napi.giveItem(myId, \"Dirt\", 32);"
-            },
-            {
-              text: "Want a shop check before giving an item? Combine api.hasItem with api.removeItemName:",
-              code: "if (api.hasItem(myId, \"Gold Coin\")) {\n  api.removeItemName(myId, \"Gold Coin\", 1);\n  api.giveItem(myId, \"Diamond\", 1);\n} else {\n  api.sendMessage(myId, \"You need 1 Gold Coin!\");\n}"
-            }
-          ]
-        },
-        {
-          id: "chatcommand",
-          keywords: ["command", "chat", "onplayerchat", "!spawn", "prefix", "!help"],
-          exactWord: false,
-          replies: [
-            {
-              text: "Paste this into your World Code tab to create custom !spawn chat commands:",
-              code: "onPlayerChat = (playerId, msg) => {\n  if (msg === \"!spawn\") {\n    api.setPosition(playerId, 0, 20, 0);\n    api.sendMessage(playerId, \"Returned to spawn!\");\n    return false;\n  }\n};"
-            },
-            {
-              text: "Here is a multi-command World Code handler with !heal and !kit:",
-              code: "onPlayerChat = (playerId, msg) => {\n  if (msg === \"!heal\") {\n    api.setHealth(playerId, 100);\n    return false;\n  }\n  if (msg === \"!kit\") {\n    api.giveItem(playerId, \"Stone Sword\", 1);\n    return false;\n  }\n};"
-            }
-          ]
-        },
-        {
-          id: "kill",
-          keywords: ["kill", "coin", "reward", "pvp", "death", "streak"],
-          exactWord: false,
-          replies: [
-            {
-              text: "Use the onPlayerKillOtherPlayer callback in World Code to reward the winner with coins:",
-              code: "onPlayerKillOtherPlayer = (killerId, victimId) => {\n  api.giveItem(killerId, \"Gold Coin\", 1);\n  const killerName = api.getEntityName(killerId);\n  api.broadcastMessage(killerName + \" earned a Gold Coin!\");\n};"
-            },
-            {
-              text: "Here is a PvP reward script that heals the killer and gives them a Diamond on every elimination:",
-              code: "onPlayerKillOtherPlayer = (killerId, victimId) => {\n  api.setHealth(killerId, 100);\n  api.giveItem(killerId, \"Diamond\", 1);\n};"
-            }
-          ]
-        },
-        {
-          id: "effect",
-          keywords: ["effect", "speed", "jump", "boost", "fast", "potion", "applyeffect"],
-          exactWord: false,
-          replies: [
-            {
-              text: "Use api.applyEffect with duration in milliseconds (10000 = 10 seconds):",
-              code: "api.applyEffect(myId, \"Speed\", 10000, { inbuiltLevel: 2 });"
-            },
-            {
-              text: "Want super jump + speed for an obby or parkour map? Stack two effects like this:",
-              code: "api.applyEffect(myId, \"Speed\", 15000, { inbuiltLevel: 2 });\napi.applyEffect(myId, \"Jump Boost\", 15000, { inbuiltLevel: 2 });"
-            }
-          ]
-        },
-        {
-          id: "block",
-          keywords: ["block", "setblock", "fill", "rect", "build", "air", "remove block"],
-          exactWord: false,
-          replies: [
-            {
-              text: "You can place or delete a single block relative to the Code Block using thisPos:",
-              code: "api.setBlock(thisPos[0], thisPos[1] + 2, thisPos[2], \"Block of Emerald\");"
-            },
-            {
-              text: "To fill or clear an entire 3D zone at once, use api.setBlockRect with two corner positions:",
-              code: "api.setBlockRect([0, 10, 0], [5, 15, 5], \"Glass\");"
-            }
-          ]
-        },
-        {
-          id: "join",
-          keywords: ["join", "welcome", "onplayerjoin", "lobby", "enter"],
-          exactWord: false,
-          replies: [
-            {
-              text: "Put this in World Code to greet every player as soon as they join your lobby:",
-              code: "onPlayerJoin = (playerId) => {\n  const name = api.getEntityName(playerId);\n  api.sendMessage(playerId, \"Welcome to the world, \" + name + \"!\", { color: \"#9cd1ad\" });\n};"
-            },
-            {
-              text: "Here is an onPlayerJoin setup that announces the join to everyone and gives a starter item:",
-              code: "onPlayerJoin = (playerId) => {\n  api.broadcastMessage(api.getEntityName(playerId) + \" joined the game!\");\n  api.giveItem(playerId, \"Compass\", 1);\n};"
-            }
-          ]
-        },
-        {
-          id: "timer",
-          keywords: ["timer", "tick", "loop", "second", "countdown", "broadcast"],
-          exactWord: false,
-          replies: [
-            {
-              text: "Bloxd World Code runs tick() 20 times per second. Multiply seconds by 20 to build a clean timer:",
-              code: "let ticks = 0;\ntick = () => {\n  ticks++;\n  if (ticks % 600 === 0) {\n    api.broadcastMessage(\"30 seconds passed!\", { color: \"#9cd1ad\" });\n  }\n};"
-            }
-          ]
-        },
-        {
-          id: "bwc",
-          keywords: ["bwc", "bloxdworldcode", "4.0", "who are you", "creator", "shahadah"],
-          exactWord: false,
-          replies: [
-            { text: "I'm BloxdWorldCode AI (4.0V Edition), built for BloxdWorldCode by Shahadah Studios Elite! Ask me for any Bloxd.io World Code or API help." },
-            { text: "I'm your BloxdWorldCode 4.0V assistant! Check out /api.html for the full API reference or ask me to generate a script right here." }
-          ]
-        }
-      ];
 
-      const fallbackReplies = [
-        {
-          text: "I didn't catch a specific API keyword there, so here is a starter World Code template you can customize:",
-          code: "onPlayerJoin = (playerId) => {\n  api.sendMessage(playerId, \"Welcome! Type !spawn anytime.\");\n};"
-        },
-        {
-          text: "Try asking me about 'teleport', 'give item', 'custom chat command', 'kill reward', 'speed effect', or 'setBlock'! You can also browse every method on /api.html."
-        },
-        {
-          text: "Not quite sure which Bloxd script you need yet! Mention keywords like 'kit', 'timer', 'welcome', or 'tp' and I'll generate the code for you."
-        }
-      ];
+        <nav class="nav-container">
+            <div class="dropdown">
+                <button class="dropbtn">MENU ▼</button>
+                <div class="dropdown-content">
+                    <a href="/index.html">Home</a>
+                    <a href="/main.html">Commands</a>
+                    <a href="/code.html">World Code List</a>
+                    <a href="/api.html">Bloxd.io API's</a>
+                    <a href="/bloxd.html">Play Bloxd.io</a>
+                <a href="/chat.html">Community Chat</a>
+                    <a href="/post.html">Posts</a>
+                </div>
+            </div>
+        </nav>
 
-      function pickFreshReply(key, list) {
-        if (list.length === 1) return list[0];
-        let idx = Math.floor(Math.random() * list.length);
-        if (lastReplyIndex[key] === idx) {
-          idx = (idx + 1) % list.length;
-        }
-        lastReplyIndex[key] = idx;
-        return list[idx];
-      }
+        <div class="chat-viewport">
+            <iframe
+                src="https://www.chatbase.co/chatbot-iframe/1w6ED4xqu4dhrdso7RjTZ"
+                allow="microphone">
+            </iframe>
+        </div>
 
-      function findResponse(rawText) {
-        const clean = rawText.toLowerCase().trim();
-        const words = clean.replace(/[^a-z0-9!_\s]/g, "").split(/\s+/);
-
-        for (const entry of knowledgeBase) {
-          const matched = entry.keywords.some((kw) => {
-            if (entry.exactWord) {
-              return words.includes(kw);
-            }
-            return clean.includes(kw);
-          });
-          if (matched) {
-            return pickFreshReply(entry.id, entry.replies);
-          }
-        }
-        return pickFreshReply("fallback", fallbackReplies);
-      }
-
-      function appendMessage(sender, text, codeSnippet) {
-        const wrapper = document.createElement("div");
-        wrapper.className = `bwc-msg ${sender}`;
-
-        const label = document.createElement("span");
-        label.className = "bwc-msg-sender";
-        label.textContent = sender === "user" ? "You" : "BloxdWorldCode AI";
-
-        const bubble = document.createElement("div");
-        bubble.className = "bwc-bubble";
-
-        const p = document.createElement("p");
-        p.textContent = text;
-        bubble.appendChild(p);
-
-        if (codeSnippet) {
-          const codeWrap = document.createElement("div");
-          codeWrap.className = "bwc-code-wrap";
-
-          const codeHead = document.createElement("div");
-          codeHead.className = "bwc-code-head";
-
-          const lang = document.createElement("span");
-          lang.textContent = "Bloxd World Code";
-
-          const copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "bwc-copy-code";
-          copyBtn.textContent = "Copy";
-          copyBtn.addEventListener("click", () => {
-            navigator.clipboard.writeText(codeSnippet).then(() => {
-              copyBtn.textContent = "Copied!";
-              setTimeout(() => {
-                copyBtn.textContent = "Copy";
-              }, 1500);
-            });
-          });
-
-          codeHead.appendChild(lang);
-          codeHead.appendChild(copyBtn);
-
-          const pre = document.createElement("pre");
-          const code = document.createElement("code");
-          code.textContent = codeSnippet;
-          pre.appendChild(code);
-
-          codeWrap.appendChild(codeHead);
-          codeWrap.appendChild(pre);
-          bubble.appendChild(codeWrap);
-        }
-
-        wrapper.appendChild(label);
-        wrapper.appendChild(bubble);
-        chatMessages.appendChild(wrapper);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-      }
-
-      function handleSend(text) {
-        const trimmed = text.trim();
-        if (!trimmed) return;
-
-        appendMessage("user", trimmed);
-        userInput.value = "";
-
-        const typingDiv = document.createElement("div");
-        typingDiv.className = "bwc-msg ai";
-        typingDiv.innerHTML = `<span class="bwc-msg-sender">BloxdWorldCode AI</span><div class="bwc-bubble bwc-typing">Thinking...</div>`;
-        chatMessages.appendChild(typingDiv);
-        chatMessages.scrollTop = chatMessages.scrollHeight;
-
-        setTimeout(() => {
-          typingDiv.remove();
-          const reply = findResponse(trimmed);
-          appendMessage("ai", reply.text, reply.code || null);
-        }, 320);
-      }
-
-      chatForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        handleSend(userInput.value);
-      });
-
-      chips.forEach((chip) => {
-        chip.addEventListener("click", () => {
-          handleSend(chip.getAttribute("data-prompt"));
-        });
-      });
-
-      clearChatBtn.addEventListener("click", () => {
-        chatMessages.innerHTML = "";
-        appendMessage("ai", "Chat cleared! Say Yo or ask for any Bloxd.io World Code snippet.");
-      });
-
-      appendMessage("ai", "Yo! Welcome to BloxdWorldCode AI 4.0V. Ask me for World Code scripts, Code Block snippets, or say Hi!");
-    });
-  </script>
-</body>
+    </body>
 </html>
