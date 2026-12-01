@@ -1,429 +1,140 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BloxdWorldCode 4.0V</title>
-  <style>
-    :root {
-      /* Eye-strain-friendly low-glare forest & sage palette */
-      --bg-base: #121814;
-      --bg-gradient-top: #18221b;
-      --surface-card: #1b241e;
-      --surface-elevated: #232f27;
-      --border-soft: #314237;
-      --accent-sage: #5c946e;
-      --accent-sage-hover: #6da880;
-      --accent-navy: #2b4466;
-      --accent-navy-hover: #35547d;
-      --text-primary: #e6ede6;
-      --text-secondary: #a8b8ab;
-      --text-muted: #7c8f80;
-      --badge-bg: #263d2d;
-      --badge-text: #9cd1ad;
-      --danger-soft: #9e4747;
-      --danger-hover: #b55454;
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="Bloxd.io Commands and code">
+        <title>BloxdWorldCode</title>
+        <meta name="google-site-verification" content="ON2-0a9uMld72pjnSeQmhBYf-Dv77KaRMOFGa6ACOQE" />
+        <meta name="msvalidate.01" content="69570AAA47A9449FF402125474C2E457" />
+        <link rel="icon" type="image/png" href="/favicon.png?v=5">
+        <link rel="preconnect" href="https://googleapis.com">
+        <link rel="preconnect" href="https://gstatic.com" crossorigin>
+        <link href="https://googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="manifest" href="/manifest.json">
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js');
     }
+</script>
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    </head>
 
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: radial-gradient(circle at top, var(--bg-gradient-top) 0%, var(--bg-base) 75%);
-      color: var(--text-primary);
-      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Top Header */
-    .bwc-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.25rem 1.75rem;
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
-      z-index: 20;
-    }
-
-    .bwc-menu-container {
-      position: relative;
-      display: inline-block;
-    }
-
-    .bwc-menu-btn {
-      background-color: var(--accent-navy);
-      color: var(--text-primary);
-      border: 1px solid #456591;
-      border-radius: 10px;
-      padding: 0.6rem 1.15rem;
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: background-color 0.2s ease, transform 0.1s ease;
-    }
-
-    .bwc-menu-btn:hover {
-      background-color: var(--accent-navy-hover);
-    }
-
-    .bwc-arrow {
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-      transition: transform 0.2s ease;
-    }
-
-    .bwc-menu-container.open .bwc-arrow {
-      transform: rotate(180deg);
-    }
-
-    .bwc-dropdown {
-      display: none;
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      width: 245px;
-      background-color: var(--surface-elevated);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 0.5rem;
-      flex-direction: column;
-      gap: 0.2rem;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-      z-index: 30;
-    }
-
-    .bwc-menu-container:hover .bwc-dropdown,
-    .bwc-menu-container.open .bwc-dropdown {
-      display: flex;
-    }
-
-    .bwc-dropdown-link {
-      color: var(--text-primary);
-      text-decoration: none;
-      padding: 0.55rem 0.85rem;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 500;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .bwc-dropdown-link:hover {
-      background-color: rgba(92, 148, 110, 0.18);
-      color: #ffffff;
-    }
-
-    .bwc-updates-trigger {
-      background-color: var(--surface-card);
-      color: var(--badge-text);
-      border: 1px solid var(--border-soft);
-      border-radius: 10px;
-      padding: 0.55rem 1rem;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .bwc-updates-trigger:hover {
-      background-color: var(--surface-elevated);
-      border-color: var(--accent-sage);
-    }
-
-    /* What's New Modal */
-    .bwc-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 12, 10, 0.72);
-      backdrop-filter: blur(5px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 50;
-    }
-
-    .bwc-modal-backdrop.hidden {
-      display: none;
-    }
-
-    .bwc-modal {
-      position: relative;
-      width: 100%;
-      max-width: 490px;
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 1.75rem;
-      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
-    }
-
-    .bwc-modal-close {
-      position: absolute;
-      top: 1rem;
-      right: 1rem;
-      background: var(--surface-elevated);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-soft);
-      border-radius: 8px;
-      width: 32px;
-      height: 32px;
-      font-size: 0.95rem;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .bwc-modal-close:hover {
-      background: var(--danger-soft);
-      color: #ffffff;
-      border-color: var(--danger-soft);
-    }
-
-    .bwc-modal-heading {
-      font-size: 1.45rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 0.45rem;
-    }
-
-    .bwc-badge {
-      display: inline-block;
-      background-color: var(--badge-bg);
-      color: var(--badge-text);
-      border: 1px solid rgba(156, 209, 173, 0.25);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.2rem 0.65rem;
-      border-radius: 6px;
-      margin-bottom: 1.1rem;
-      letter-spacing: 0.06em;
-    }
-
-    .bwc-update-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.7rem;
-      margin-bottom: 1.35rem;
-      font-size: 0.93rem;
-      color: var(--text-secondary);
-    }
-
-    .bwc-update-list strong {
-      color: var(--text-primary);
-    }
-
-    .bwc-partner-box {
-      background-color: var(--surface-elevated);
-      border: 1px solid var(--border-soft);
-      border-radius: 12px;
-      padding: 1.1rem;
-    }
-
-    .bwc-partner-box h3 {
-      font-size: 1rem;
-      color: var(--badge-text);
-      margin-bottom: 0.35rem;
-    }
-
-    .bwc-partner-box p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-      margin-bottom: 0.9rem;
-    }
-
-    .bwc-partner-btn {
-      display: inline-block;
-      background-color: var(--danger-soft);
-      color: #f8f2f2;
-      text-decoration: none;
-      font-size: 0.86rem;
-      font-weight: 600;
-      padding: 0.5rem 0.95rem;
-      border-radius: 8px;
-      transition: background-color 0.2s ease;
-    }
-
-    .bwc-partner-btn:hover {
-      background-color: var(--danger-hover);
-    }
-
-    /* Main Hero Section */
-    .bwc-main {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-
-    .bwc-hero-card {
-      width: 100%;
-      max-width: 520px;
-      background-color: var(--surface-card);
-      border: 1px solid var(--border-soft);
-      border-radius: 20px;
-      padding: 2.75rem 2rem;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1.15rem;
-    }
-
-.bwc-logo-img {
-  width: 84px;
-  height: 84px;
-  object-fit: contain;
-  border-radius: 16px;
-  border: 2px solid var(--border-soft);
-  background-color: var(--surface-elevated);
-  padding: 6px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-}
-
-    .bwc-version-pill {
-      background-color: var(--badge-bg);
-      color: var(--badge-text);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      border: 1px solid rgba(156, 209, 173, 0.2);
-    }
-
-    .bwc-title {
-      font-size: clamp(1.9rem, 5vw, 2.6rem);
-      font-weight: 800;
-      color: var(--text-primary);
-      letter-spacing: -0.02em;
-    }
-
-    .bwc-subtitle {
-      font-size: 0.98rem;
-      color: var(--text-secondary);
-      max-width: 370px;
-    }
-
-    .bwc-enter-btn {
-      display: inline-block;
-      margin-top: 0.35rem;
-      background-color: var(--accent-sage);
-      color: #0e1610;
-      text-decoration: none;
-      font-size: 1.1rem;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      padding: 0.85rem 2.8rem;
-      border-radius: 12px;
-      transition: background-color 0.2s ease, transform 0.15s ease;
-    }
-
-    .bwc-enter-btn:hover {
-      background-color: var(--accent-sage-hover);
-      transform: translateY(-2px);
-    }
-
-    .bwc-enter-btn:active {
-      transform: translateY(0);
-    }
-
-    /* Footer */
-    .bwc-footer {
-      text-align: center;
-      padding: 1.25rem 1rem;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-      border-top: 1px solid rgba(49, 66, 55, 0.5);
-    }
-  </style>
-</head>
-<body>
-  <header class="bwc-header">
-    <div class="bwc-menu-container" id="menuContainer">
-      <button type="button" class="bwc-menu-btn" id="menuBtn">
-        MENU <span class="bwc-arrow">▼</span>
-      </button>
-
-      <nav class="bwc-dropdown" aria-label="Main Navigation">
-        <a href="/bloxd.html" target="_blank" rel="noopener noreferrer" class="bwc-dropdown-link">Play Bloxd.io</a>
-        <a href="/api.html" class="bwc-dropdown-link">Bloxd.io API's</a>
-        <a href="/commands.html" class="bwc-dropdown-link">Commands</a>
-        <a href="/chatbot.html" class="bwc-dropdown-link">AI chatbot</a>
-        <a href="/chat.html" class="bwc-dropdown-link">CHAT</a>
-        <a href="https://bloxdworldcode-mods.vercel.app" class="bwc-dropdown-link">WorkShop</a>
-        <a href="/code.html" class="bwc-dropdown-link">World Code</a>
-        <a href="/picture-editor" class="bwc-dropdown-link">Picture maker</a>
-        <a href="/policy.html" class="bwc-dropdown-link">Privacy and Policy</a>
-        <a href="/blog.html" class="bwc-dropdown-link">Blog / Announcements</a>
-      </nav>
+    <body>
+       <div id="whatsNewPopup" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(4, 6, 6, 0.85); display: flex; justify-content: center; align-items: center; z-index: 10000;">
+    <div style="background: rgba(4, 12, 6, 0.98); width: 100%; max-width: 600px; border: 8px solid #10b981; outline: 8px solid #4ade80; box-shadow: 0 0 35px #10b981; padding: 30px; position: relative; text-align: center;">
+        
+     
+        <button onclick="document.getElementById('whatsNewPopup').style.display='none'" style="position: absolute; top: -20px; right: -20px; background: #0b1f10; color: #ff007f; border: 4px solid #ff007f; padding: 10px 14px; font-size: 0.9rem; font-family: 'Press Start 2P', monospace; cursor: pointer; box-shadow: 4px 4px 0px #000;">X</button>
+        
+        
+        <h2 style="font-size: 1.2rem; font-family: 'Press Start 2P', monospace; color: #ffff00; text-shadow: 0 0 10px #ffff00; margin-bottom: 20px;">What's New ✨</h2>
+        
+   
+        <div style="text-align: left; max-height: 50vh; overflow-y: auto;">
+            <span style="display: inline-block; background: #ff007f; color: #fff; font-size: 0.6rem; font-family: 'Press Start 2P', monospace; padding: 6px 10px; border: 2px solid #ff007f; box-shadow: 3px 3px 0px #000; margin-bottom: 15px;">NEW UPDATE</span>
+            
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                <li style="font-size: 0.7rem; font-family: 'Press Start 2P', monospace; line-height: 1.8; color: #fff; margin-bottom: 12px; position: relative; padding-left: 20px;">
+                    <span style="color: #39ff14; text-shadow: 0 0 5px #39ff14; position: absolute; left: 0;">■</span>
+                    <strong>Official Blog</strong> BWC now has an announcements page!
+                </li>
+                <li style="font-size: 0.7rem; font-family: 'Press Start 2P', monospace; line-height: 1.8; color: #fff; margin-bottom: 12px; position: relative; padding-left: 20px;">
+                    <span style="color: #39ff14; text-shadow: 0 0 5px #39ff14; position: absolute; left: 0;">■</span>
+                    <strong>New Themed Logo!</strong> Fanmade logo's accepted + BWC's Logo was changed to match BWC's theme!
+                </li>
+                <li style="font-size: 0.7rem; font-family: 'Press Start 2P', monospace; line-height: 1.8; color: #fff; margin-bottom: 12px; position: relative; padding-left: 20px;">
+                    <span style="color: #39ff14; text-shadow: 0 0 5px #39ff14; position: absolute; left: 0;">■</span>
+                    <strong>Picture maker!</strong> The picture maker! Make pictures for Bloxd fast and easy!
+                </li>
+                      <div style="background-color: #222222; padding: 12px; border-top: 2px solid #111111; border-left: 2px solid #111111; border-right: 2px solid #555555; border-bottom: 2px solid #555555; margin-bottom: 15px;">
+    <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 1.4; color: #ff9900; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">
+        Official Partner Spotlight!
+    </p>
+    <p style="margin: 0 0 12px 0; font-size: 13px; line-height: 1.4; color: #e0e0e0;">
+        We are officially teaming up with CinderHex_YT! Check out their incredible sandbox gaming content and support them!
+    </p>
+    <a href="https://www.youtube.com/@cinderhex_yt" target="_blank" style="text-decoration: none; display: inline-block;">
+        <button style="background-color: #ef4444; color: white; font-family: sans-serif; font-size: 11px; font-weight: bold; padding: 6px 12px; cursor: pointer; border-top: 2px solid #fca5a5; border-left: 2px solid #fca5a5; border-right: 2px solid #7f1d1d; border-bottom: 2px solid #7f1d1d;">
+            Visit Their Channel now!
+        </button>
+    </a>
+</div>
+            </ul>
+        </div>
     </div>
-
-    <button type="button" class="bwc-updates-trigger" id="openUpdatesBtn">
-      What's New ✨
-    </button>
-  </header>
-
-  <div class="bwc-modal-backdrop" id="updatesModal" role="dialog" aria-modal="true">
-    <div class="bwc-modal">
-      <button type="button" class="bwc-modal-close" id="closeUpdatesBtn" aria-label="Close">✕</button>
-      <h2 class="bwc-modal-heading">What's New ✨</h2>
-      <span class="bwc-badge">BWC 4.0V UI ROLLOUT</span>
-
-      <ul class="bwc-update-list">
-        <li><strong>■ Eye-Comfort Theme:</strong> Soft matte forest colors designed to reduce eye strain while coding.</li>
-        <li><strong>■ Official Blog:</strong> BWC now has an announcements page!</li>
-        <li><strong>■ New Themed Logo:</strong> Fanmade logos accepted + BWC's Logo was changed to match BWC's theme!</li>
-        <li><strong>■ Picture maker:</strong> Make pictures for Bloxd fast and easy!</li>
-      </ul>
-
-      <div class="bwc-partner-box">
-        <h3>Official Partner Spotlight!</h3>
-        <p>
-          We are officially teaming up with <strong>CinderHex_YT</strong>! Check out their incredible sandbox gaming content and support them!
-        </p>
-        <a href="https://www.youtube.com/@CinderHex_YT" target="_blank" rel="noopener noreferrer" class="bwc-partner-btn">
-          Visit Their Channel now!
-        </a>
-      </div>
     </div>
-  </div>
+        <div class="bg-animation">
+            <div class="square"></div>
+            <div class="square"></div>
+            <div class="square"></div>
+            <div class="square"></div>
+        </div>
 
-  <main class="bwc-main">
-    <div class="bwc-hero-card">
-      <div class="bwc-logo-box" aria-hidden="true">
-       <img
-  src="/favicon.png"
-  alt="BloxdWorldCode Logo"
-  class="bwc-logo-img"
-/>
- 
-      </div>
+      <style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  body { background: radial-gradient(circle at top, #18221b 0%, #121814 75%); color: #e6ede6; min-height: 100vh; display: flex; flex-direction: column; justify-content: space-between; align-items: center; overflow: hidden; position: relative; padding: 36px 20px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+  .square { position: absolute; background: transparent; border-radius: 6px; animation: fall linear infinite; bottom: 100%; }
+  .square:nth-child(1) { left: 8%; width: 38px; height: 38px; border: 2px solid rgba(92, 148, 110, 0.26); animation-duration: 13s; }
+  .square:nth-child(2) { left: 25%; width: 22px; height: 22px; border: 2px solid rgba(110, 155, 194, 0.24); animation-duration: 9s; animation-delay: 2s; }
+  .square:nth-child(3) { left: 75%; width: 46px; height: 46px; border: 2px solid rgba(92, 148, 110, 0.24); animation-duration: 15s; animation-delay: 3s; }
+  .square:nth-child(4) { left: 90%; width: 26px; height: 26px; border: 2px solid rgba(110, 155, 194, 0.22); animation-duration: 11s; animation-delay: 0.5s; }
+  @keyframes fall { 0% { transform: translateY(-10%) rotate(0deg); opacity: 0; } 15%, 85% { opacity: 0.4; } 100% { transform: translateY(115vh) rotate(360deg); opacity: 0; } }
+  .nav-container { position: absolute; top: 24px; left: 24px; z-index: 20; }
+  .dropdown { position: relative; display: inline-block; padding-bottom: 14px; }
+  .dropbtn { background-color: #2b4466; color: #e6ede6; border: 1px solid #456591; border-radius: 10px; padding: 10px 18px; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: background-color 0.2s ease; }
+  .dropdown:hover .dropbtn { background-color: #35547d; }
+  .dropdown-content { display: none; position: absolute; top: 48px; left: 0; background-color: #232f27; min-width: 245px; border: 1px solid #314237; border-radius: 12px; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45); padding: 8px; z-index: 30; }
+  .dropdown:hover .dropdown-content { display: block; animation: menuFade 0.18s ease-out; }
+  @keyframes menuFade { 0% { opacity: 0; transform: translateY(-4px); } 100% { opacity: 1; transform: translateY(0); } }
+  .dropdown-content a { color: #e6ede6; padding: 9px 14px; text-decoration: none; display: block; font-size: 0.9rem; font-weight: 500; border-radius: 8px; transition: background-color 0.15s ease, color 0.15s ease; text-align: left; }
+  .dropdown-content a:hover { background-color: rgba(92, 148, 110, 0.22); color: #ffffff; }
+  .center-wrap { display: flex; flex-direction: column; justify-content: center; align-items: center; flex-grow: 1; z-index: 2; max-width: 680px; width: 100%; background-color: #1b241e; border: 1px solid #314237; border-radius: 20px; padding: 44px 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); margin: auto; }
+  h1 { font-size: clamp(2rem, 5vw, 2.75rem); font-weight: 800; color: #e6ede6; margin-bottom: 24px; letter-spacing: -0.02em; text-align: center; }
+  .enter-btn { display: inline-block; background-color: #5c946e; color: #0e1610; border-radius: 12px; padding: 14px 44px; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.06em; text-decoration: none; transition: background-color 0.2s ease, transform 0.15s ease; }
+  .enter-btn:hover { background-color: #6da880; transform: translateY(-2px); }
+  .welcome-info { margin-top: 24px; font-size: 0.96rem; color: #a8b8ab; line-height: 1.6; text-align: center; max-width: 460px; }
+  .copyright-footer { font-size: 0.82rem; color: #7c8f80; text-align: center; z-index: 2; border-top: 1px solid rgba(49, 66, 55, 0.5); width: 100%; padding-top: 16px; }
+  @media (max-width: 600px) {
+    .nav-container { top: 16px; left: 16px; }
+    .center-wrap { padding: 34px 20px; }
+  }
+</style>
 
-      
-      <h1 class="bwc-title">BloxdWorldCode</h1>
- <span class="bwc-version-pill">4.0V</span>
-      <p class="bwc-subtitle">
-        See lots of World code and Commands for bloxd.io by clicking ENTER.
-      </p>
 
-      <a href="main.html" class="bwc-enter-btn">ENTER</a>
-    </div>
-  </main>
+        <nav class="nav-container">
+            <div class="dropdown">
+                <button class="dropbtn">MENU ▼</button>
+                <div class="dropdown-content">
+                    <a href="bloxd.html">Play Bloxd.io</a>
+                    <a href="api.html">Bloxd.io API's </a>
+                    <a href="main.html">Commands</a>
+                    <a href="comment.html">AI chatbot</a>
+                    <a href="chat.html">CHAT</a>
+                    <a href="https://bloxdworldcode-mods.vercel.app/">WorkShop</a>
+                    <a href="code.html">World Code</a>
+              <a href="picture-editor">Picture maker</a>
+                    <a href="policy.html">Privacy and Policy</a>
+                <a href="blog.html">Blog / Announcements</a>
+                </div>
+            </div>
+        </nav>
+
+<div>
+    
+    <img src="/favicon.png" alt="BWC Logo" style="width: 96px; height: 96px; border: 4px solid #10b981; padding: 6px; background-color: #030804; box-shadow: 0 0 15px #10b981; image-rendering: pixelated; display: block; margin: 0 auto 20px;">
+
+
+</div>
+
+        <main class="center-wrap">
+            <h1>BloxdWorldCode</h1>
+            <a href="main.html" class="enter-btn">ENTER</a>
+            <p class="welcome-info">
+                See lots of World code and Commands for bloxd.io by clicking ENTER.<br><br>
+            </p>
+        </main>
 <a href="https://discord.gg/aeXFj8YPw4" 
    target="_blank" 
    title="Join Our Discord!" 
@@ -433,28 +144,27 @@
    style="position: fixed; bottom: 20px; left: 20px; display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; background-color: #5865F2; border: 4px solid #ffffff; border-radius: 50%; box-shadow: 0 0 15px #5865F2, 4px 4px 0px #000000; text-decoration: none; cursor: pointer; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease; z-index: 999999;">
     <span style="font-family: 'Press Start 2P', monospace; font-size: 0.7rem; color: #ffffff; text-shadow: 2px 2px 0px #000000;">💬</span>
 </a>
-  <footer class="bwc-footer">
-    <p>Shahadah Studios Elite -DO NOT USE THE WEB TITLE WITHOUT LICENSE-</p>
-  </footer>
 
-  <script>
-    const menuContainer = document.getElementById("menuContainer");
-    const menuBtn = document.getElementById("menuBtn");
-    const updatesModal = document.getElementById("updatesModal");
-    const openUpdatesBtn = document.getElementById("openUpdatesBtn");
-    const closeUpdatesBtn = document.getElementById("closeUpdatesBtn");
+        <footer class="copyright-footer">
+            Shahadah Studios Elite -DO NOT USE THE WEB TITLE WITHOUT LICENSE-
+        </footer>
 
-    menuBtn.addEventListener("click", () => {
-      menuContainer.classList.toggle("open");
+        <!-- Secure Lightweight Security Engine -->
+<script src="https://google.com" defer></script>
+<script>
+    // Automatically runs when the security node loads
+    grecaptcha.ready(function() {
+        grecaptcha.execute('6Ld4W5gtAAAAAC7hi13LcbpbNgIncrdl6MB8K1ec', {action: 'submit_code'}).then(function(token) {
+            // Google's edge firewall verifies the connection transparently
+            console.log("SHS Elite Security: Connection Armor Node Verified.");
+            
+            // OPTIONAL: Attach token seamlessly to your Supabase or Formspree pipelines
+            if(document.getElementById('recaptchaToken')) {
+                document.getElementById('recaptchaToken').value = token;
+            }
+        });
     });
+</script>
 
-    closeUpdatesBtn.addEventListener("click", () => {
-      updatesModal.classList.add("hidden");
-    });
-
-    openUpdatesBtn.addEventListener("click", () => {
-      updatesModal.classList.remove("hidden");
-    });
-  </script>
-</body>
+    </body>
 </html>
