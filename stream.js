@@ -1,5 +1,5 @@
 // === 1. CLOUDINARY CONFIGURATION ===
-const CLOUD_NAME = "lvqsdltj"; // Replace with your Cloudinary Cloud Name
+const CLOUD_NAME = "lvqsdltj"; 
 const UPLOAD_PRESET = "bloxd_streams"; 
 const CLOUDINARY_URL = `https://cloudinary.com/v1_1/{CLOUD_NAME}/image/upload`;
 
