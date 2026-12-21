@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxd Streams | BloxdWorldCode</title>
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="stylesheet" href="main.css" />
+  <link rel="stylesheet" href="stream.css" />
+</head>
+<body>
+  <header class="stream-header">
+    <nav class="stream-nav">
+      <a href="index.html" class="back-link">← Back to BloxdWorldCode</a>
+      <h1>📺 Bloxd.io Community Streams & Clips</h1>
+      <p>Share live stream links, gameplay highlights, and world showcases.</p>
+    </nav>
+  </header>
+
+  <main class="stream-container">
+    <!-- Post a Stream / Screenshot Form -->
+    <section class="upload-card">
+      <h2>Post a Stream or Highlight</h2>
+      <form id="streamForm">
+        <div class="form-group">
+          <label for="streamerName">Bloxd Username</label>
+          <input type="text" id="streamerName" placeholder="e.g., Shahadah_Studios" required />
+        </div>
+
+        <div class="form-group">
+          <label for="streamTitle">Stream / Clip Title</label>
+          <input type="text" id="streamTitle" placeholder="e.g., Custom Bedwars World Code Live!" required />
+        </div>
+
+        <div class="form-group">
+          <label for="streamUrl">Stream or Video Link (YouTube, Twitch, etc.)</label>
+          <input type="url" id="streamUrl" placeholder="https://youtube.com/..." required />
+        </div>
+
+        <div class="form-group">
+          <label for="thumbnailFile">Upload Thumbnail / Screenshot (JPG, PNG, WebP)</label>
+          <input type="file" id="thumbnailFile" accept="image/*" required />
+        </div>
+
+        <button type="submit" id="submitBtn">Upload & Publish Stream</button>
+        <p id="statusMessage" class="status-msg"></p>
+      </form>
+    </section>
+
+    <!-- Live Feed Section -->
+    <section class="feed-section">
+      <div class="feed-header">
+        <h2>Featured & Recent Streams</h2>
+        <button id="clearLocalBtn" class="secondary-btn" title="Clear locally saved test posts">Clear Local Posts</button>
+      </div>
+      <div id="streamsGrid" class="streams-grid">
+        <!-- Stream cards render here via stream.js -->
+      </div>
+    </section>
+  </main>
+
+  <script src="stream.js"></script>
+</body>
+</html>
