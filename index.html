@@ -334,6 +334,36 @@
     });
 </script>
 
+<div id="clerk-auth-wrapper" style="
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+">
+  <div id="clerk-auth-box" style="
+    position: sticky;
+    top: 20px;
+    background: rgba(8, 18, 8, 0.92);
+    border: 2px solid #39ff14;
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.45);
+    padding: 8px 16px;
+    font-family: monospace;
+    color: #39ff14;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 24px;
+  ">
+    <div id="auth-mount">LOADING...</div>
+  </div>
+</div>
+
+<!-- Load auth.js only -->
+<script src="auth.js" defer></script>
+
     </body>
 </html>
 
