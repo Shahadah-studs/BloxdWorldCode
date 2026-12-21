@@ -1,16 +1,16 @@
 
 const CLERK_PUBLISHABLE_KEY = "pk_live_Y2xlcmsuYmxveGR3b3JsZGNvZGUudmVyY2VsLmFwcCQ";
-const CLERK_FRONTEND_API = "https://bloxdworldcode.vercel.app/__clerk"; 
+
 
 window.addEventListener("DOMContentLoaded", () => {
   const authMount = document.getElementById("auth-mount");
 
-  // Dynamically create and load the Clerk script tag
+  // Load ClerkJS reliably from jsDelivr CDN (no Frontend API URL needed)
   const clerkScript = document.createElement("script");
   clerkScript.async = true;
   clerkScript.crossOrigin = "anonymous";
   clerkScript.setAttribute("data-clerk-publishable-key", CLERK_PUBLISHABLE_KEY);
-  clerkScript.src = `https://${CLERK_FRONTEND_API}/npm/@clerk/clerk-js@latest/dist/clerk.browser.js`;
+  clerkScript.src = "https://jsdelivr.net";
 
   clerkScript.onload = async () => {
     try {
@@ -18,13 +18,11 @@ window.addEventListener("DOMContentLoaded", () => {
 
       const renderAuthUI = () => {
         if (window.Clerk.user) {
-          // User is signed in: show Clerk profile avatar
           authMount.innerHTML = "";
           window.Clerk.mountUserButton(authMount, {
             afterSignOutUrl: window.location.origin,
           });
         } else {
-          // User is signed out: show neon Sign In button
           authMount.innerHTML = `
             <button id="bwc-signin-btn" style="
               background: transparent;
@@ -51,19 +49,16 @@ window.addEventListener("DOMContentLoaded", () => {
       };
 
       renderAuthUI();
-
-      // Automatically update button/avatar on sign-in or sign-out
-      window.Clerk.addListener(() => {
-        renderAuthUI();
-      });
+      window.Clerk.addListener(() => renderAuthUI());
     } catch (error) {
-      console.error("Clerk failed to load:", error);
-      authMount.innerText = "AUTH OFFLINE";
+      console.error("Clerk load error:", error);
+      authMount.innerText = "KEY ERROR";
     }
   };
 
-  clerkScript.onerror = () => {
-    authMount.innerText = "AUTH ERROR";
+  clerkScript.onerror = (e) => {
+    console.error("Clerk script blocked or failed to download:", e);
+    authMount.innerText = "CDN BLOCKED";
   };
 
   document.head.appendChild(clerkScript);
