@@ -334,6 +334,25 @@
     });
 </script>
 
+<div id="bwc-auth-widget" style="position: fixed; right: 20px; top: 50%; transform: translateY(-50%); z-index: 9999; background: rgba(10, 20, 12, 0.92); border: 2px solid #39ff14; box-shadow: 0 0 15px rgba(57, 255, 20, 0.5); padding: 12px 14px; border-radius: 6px; font-family: monospace; color: #39ff14; text-align: center;">
+  <div id="clerk-signed-out">
+    <button id="bwc-signin-btn" style="background: transparent; color: #39ff14; border: 1px solid #39ff14; padding: 8px 14px; cursor: pointer; font-family: monospace; font-weight: bold; letter-spacing: 1px; text-transform: uppercase; transition: 0.2s;" onmouseover="this.style.background='#39ff14'; this.style.color='#000';" onmouseout="this.style.background='transparent'; this.style.color='#39ff14';">
+      Sign In
+    </button>
+  </div>
+  <div id="clerk-signed-in" style="display: none; align-items: center; justify-content: center;">
+    <div id="clerk-user-button"></div>
+  </div>
+</div>
+
+<!-- Clerk v6 Scripts -->
+<script defer crossorigin="anonymous" src="https://bloxdworldcode.vercel.app/__clerk" type="text/javascript"></script>
+<script defer crossorigin="anonymous" data-clerk-publishable-key="pk_live_Y2xlcmsuYmxveGR3b3JsZGNvZGUudmVyY2VsLmFwcCQ" src="https://bloxdworldcode.vercel.app/__clerk" type="text/javascript"></script>
+
+<!-- Auth Logic -->
+<script defer src="/auth.js"></script>
+</body>
+
     </body>
 </html>
 
