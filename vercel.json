@@ -1,5 +1,10 @@
 {
   "cleanUrls": true,
-  "trailingSlash": true
-  
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/__clerk/:path*",
+      "destination": "https://clerk.dev*"
+    }
+  ]
 }
